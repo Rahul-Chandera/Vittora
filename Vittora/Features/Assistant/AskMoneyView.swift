@@ -34,7 +34,14 @@ struct AskMoneyView: View {
             }
         }
         .task {
-            if vm == nil { vm = dependencies.makeAskMoneyViewModel() }
+            if vm == nil {
+                let model = dependencies.makeAskMoneyViewModel()
+                vm = model
+                if ReportsHomeView.presentsAskMoneyForCapture,
+                   let top = AskMoneyViewModel.Suggestion.all.first(where: { $0.id == "top" }) {
+                    await model.ask(top, currencyCode: currencyCode)
+                }
+            }
         }
     }
 
@@ -45,8 +52,11 @@ struct AskMoneyView: View {
                 TextField(
                     String(localized: "For example: how much did I spend on dining last month?"),
                     text: Bindable(vm).questionText,
+                    prompt: Text(String(localized: "For example: how much did I spend on dining last month?")),
                     axis: .vertical
                 )
+                // On Mac the title was drawn as a label to the left of an empty field.
+                .vFormField()
                 .lineLimit(1...4)
                 .focused($questionFocused)
                 .submitLabel(.search)

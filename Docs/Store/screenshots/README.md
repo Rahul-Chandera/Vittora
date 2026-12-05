@@ -68,25 +68,34 @@ lands in the middle of the capture.
 rotates them to landscape with Pillow (`ROTATE_90`; `sips -r 270` turns the
 wrong way).
 
-## Gallery slots (1.8.0)
+## Gallery slots (1.8.2)
 
-| slot | screen |
-|---|---|
-| `01-dashboard` | Dashboard |
-| `02-transactions` | Transactions (iPad: list + detail); headline names the on-device AI category suggestions |
-| `03-budgets` | Budgets |
-| `04-household` | Household shared budgets — iPhone/iPad only, the Mac script cannot click |
-| `05-tax` | Tax estimate (US sets show US tax, `-hi` shows India) |
-| `06-healthscore` | Financial health score |
-| `07-networth` | Net worth over time |
-| `08-cashflowforecast` | Cash Flow Forecast. Spending Outlook was here, but its straight-line run-rate turns rent paid on the 1st into a month 7× too high; back once that is fixed (1.8.1) |
-| `09-reports` | Monthly Overview with the month summary; headline names Apple Intelligence "where available" — the simulator has no model, so the capture shows the plain-sentence fallback |
-| `10-yearinreview` | Year in Review |
+Raw captures keep their slot names (`make_cpp.py` and `make_header.py` read
+them). `GALLERY` in `make_marketing.py` sets the upload order and renumbers the
+framed iPhone, iPad and Mac files; the framed 1.8.1 sets are in
+`Marketing/AppStore/_archive-1.8.1`.
 
-Savings is not in the gallery (a list in a still), and 50/30/20 gave way to the
-1.8.0 reports. Headlines per slot and locale are in `make_marketing.py`; a slot
-with no headline is skipped rather than guessed. The Watch set adds `voice`
-(M2.6.2 Say It).
+| upload | raw slot | screen |
+|---|---|---|
+| 01 | `01-dashboard` | Dashboard |
+| 02 | `ask` | Ask About Your Money with an answer. `--ui-test-present=ask-money` opens the sheet and asks the "top categories" suggestion once the demo seed lands |
+| 03 | `assignmoney` | Assign Money. `--ui-test-present=assign-money` opens it once the budgets reload |
+| 04 | `02-transactions` | Transactions (iPad: list + detail); headline names the on-device AI category suggestions |
+| 05 | `04-household` | Household shared budgets — iPhone/iPad only, the Mac script cannot click (Mac numbering closes the gap) |
+| 06 | `05-tax` | Tax estimate (US sets show US tax, `-hi` shows India) |
+| 07 | `06-healthscore` | Financial health score |
+| 08 | `07-networth` | Net worth over time |
+| 09 | `09-reports` | Monthly Overview with the month summary; headline names Apple Intelligence "where available" — the simulator has no model, so the capture shows the plain-sentence fallback |
+| 10 | `10-yearinreview` | Year in Review |
+
+`03-budgets` and `08-cashflowforecast` are still captured (`make_cpp.py` and
+`make_header.py` reuse `03-budgets`) but are out of the main gallery. On Mac the two sheets are
+separate windows; `capture_mac_screenshots.sh` composites them onto the main
+window capture.
+
+Savings is not in the gallery (a list in a still). Headlines per slot and locale
+are in `make_marketing.py`; a slot with no headline is skipped rather than
+guessed. The Watch set adds `voice` (M2.6.2 Say It).
 
 ## Product page header and search results (1.8.0)
 

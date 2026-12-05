@@ -64,6 +64,44 @@ resolve_window_id() {
   swift "$WINDOW_ID_SWIFT" Vittora 2>/dev/null || true
 }
 
+# A macOS sheet is a window of its own (macOS 26 draws a page sheet in a window
+# that also holds a dimmed copy of its parent), so `screencapture -l` of the main
+# window leaves it out, and pasting the sheet window's own capture on top doubled
+# the parent. Instead take what is actually on screen over the main window's
+# bounds, and give it the window capture's alpha for the transparent corners.
+WINDOW_BOUNDS_SWIFT="$(mktemp -t vittora-bounds).swift"
+cat > "$WINDOW_BOUNDS_SWIFT" <<'SWIFT'
+import CoreGraphics
+import Foundation
+
+let wanted = Int(CommandLine.arguments[1]) ?? -1
+guard let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID)
+        as? [[String: Any]],
+      let w = windows.first(where: { ($0[kCGWindowNumber as String] as? Int) == wanted }),
+      let b = w[kCGWindowBounds as String] as? [String: Any],
+      let x = b["X"] as? Double, let y = b["Y"] as? Double,
+      let width = b["Width"] as? Double, let height = b["Height"] as? Double
+else { exit(1) }
+print("\(Int(x)),\(Int(y)),\(Int(width)),\(Int(height))")
+SWIFT
+
+capture_with_sheet() {
+  local win_id="$1" png="$2" rect region
+  rect="$(swift "$WINDOW_BOUNDS_SWIFT" "$win_id" 2>/dev/null)" || { echo "    !! no bounds for window $win_id"; return; }
+  region="$(mktemp -t vittora-region).png"
+  screencapture -x -R"$rect" -t png "$region"
+  python3 - "$png" "$region" <<'PY'
+import sys
+from PIL import Image
+png, region = sys.argv[1:]
+window = Image.open(png).convert("RGBA")
+screen = Image.open(region).convert("RGBA").resize(window.size, Image.LANCZOS)
+screen.putalpha(window.getchannel("A"))
+screen.save(png)
+PY
+  rm -f "$region"
+}
+
 # Same slot names as StoreGalleryUITests, so make_marketing.py frames both with
 # the same headlines. No 04-household on Mac: it is reached by a click, and this
 # script cannot click (UI input needs Accessibility permission). The sidebar
@@ -78,6 +116,8 @@ SHOTS=(
   "reports|vittora://report/cashFlowForecast|08-cashflowforecast"
   "reports|vittora://report/monthly|09-reports"
   "reports|vittora://report/yearInReview|10-yearinreview"
+  "reports|-|ask"
+  "budgets|-|assignmoney"
 )
 
 echo "==> $SET_NAME on this Mac, locale=$LOCALE region=$REGION"
@@ -106,6 +146,9 @@ for entry in "${SHOTS[@]}"; do
   # placeholder filling half the window.
   select_arg=""
   [ "$name" = "02-transactions" ] && select_arg="--ui-test-select-first-transaction"
+  # 1.8.2 sheets: the app opens them itself once the demo seed has landed.
+  [ "$name" = "ask" ] && select_arg="--ui-test-present=ask-money"
+  [ "$name" = "assignmoney" ] && select_arg="--ui-test-present=assign-money"
 
   pkill -f "$APP/Contents/MacOS/Vittora" >/dev/null 2>&1 || true
   sleep 2
@@ -129,7 +172,7 @@ for entry in "${SHOTS[@]}"; do
   # between a plain tab and one that also resolves a deep link, and a fixed wait
   # silently produced "no window found" for exactly the deep-linked shots.
   WIN_ID=""
-  for _ in $(seq 1 30); do
+  for _ in $(seq 1 60); do
     WIN_ID="$(resolve_window_id)"
     [ -n "$WIN_ID" ] && break
     sleep 1
@@ -143,9 +186,10 @@ for entry in "${SHOTS[@]}"; do
   # -o drops the drop shadow so the corners stay transparent; compose_mac
   # composites its own shadow.
   screencapture -x -o -l"$WIN_ID" -t png "$OUT/$name.png"
+  case "$name" in ask|assignmoney) capture_with_sheet "$WIN_ID" "$OUT/$name.png" ;; esac
   echo "    $name.png"
 done
 
 pkill -f "$APP/Contents/MacOS/Vittora" >/dev/null 2>&1 || true
-rm -f "$WINDOW_ID_SWIFT"
+rm -f "$WINDOW_ID_SWIFT" "$WINDOW_BOUNDS_SWIFT"
 echo "==> raw captures in $OUT"
