@@ -115,6 +115,29 @@ struct AskMoneyTests {
         #expect(groceriesAt.lowerBound < diningAt.lowerBound)
     }
 
+    @Test("Built-in categories are named, and matched, in the app's language")
+    func builtInCategoriesAreTranslated() async throws {
+        let appBundle = try #require(
+            Bundle.allBundles.first { $0.bundleIdentifier == "com.enerjiktech.vittora" }
+        )
+        let builtIn = CategoryEntity(name: "Groceries", icon: "cart", isDefault: true)
+        var engine = try await makeEngine([expense(60, daysAgo: 1, category: builtIn)], categories: [builtIn])
+        engine.locale = Locale(identifier: "hi")
+        engine.bundle = appBundle
+
+        let top = try await engine.answer(MoneyQuestion(measure: .topCategories, period: .thisMonth),
+                                          currencyCode: "USD", now: now, calendar: calendar)
+        #expect(top.text.contains("किराना"))
+        #expect(!top.text.contains("Groceries"))
+
+        // A Hindi question names the category as the user sees it.
+        let asked = try await engine.answer(
+            MoneyQuestion(measure: .spent, period: .thisMonth, categoryName: "किराना"),
+            currencyCode: "USD", now: now, calendar: calendar)
+        #expect(asked.transactions.count == 1)
+        #expect(asked.text.contains("किराना"))
+    }
+
     @Test("Nothing in the period says so instead of a zero total")
     func emptyPeriod() async throws {
         let engine = try await makeEngine([expense(10, daysAgo: 400)])

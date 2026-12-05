@@ -15,6 +15,14 @@ struct MoneyAnswerEngine: Sendable {
     let transactionRepository: any TransactionRepository
     let categoryRepository: any CategoryRepository
     let payeeRepository: any PayeeRepository
+    /// Built-in categories are stored in English; answers name them in the app's
+    /// language, as every other screen does. Injectable so a test can ask in Hindi.
+    var locale: Locale = .current
+    var bundle: Bundle = .main
+
+    private func label(_ category: CategoryEntity) -> String {
+        category.displayName(locale: locale, bundle: bundle)
+    }
 
     func answer(
         _ question: MoneyQuestion,
@@ -25,7 +33,11 @@ struct MoneyAnswerEngine: Sendable {
         let categories = try await categoryRepository.fetchAll()
         let payees = try await payeeRepository.fetchAll()
         let category = question.categoryName.flatMap { name in
-            categories.first { $0.name.caseInsensitiveCompare(name) == .orderedSame }
+            // The interpreters see both names (AskMoneyViewModel), so match either.
+            categories.first {
+                $0.name.caseInsensitiveCompare(name) == .orderedSame
+                    || label($0).caseInsensitiveCompare(name) == .orderedSame
+            }
         }
         let payee = question.payeeName.flatMap { name in
             payees.first { $0.name.caseInsensitiveCompare(name) == .orderedSame }
@@ -59,7 +71,7 @@ struct MoneyAnswerEngine: Sendable {
             if matching.isEmpty {
                 text = String(localized: "No spending recorded \(period).")
             } else if let category {
-                text = String(localized: "You spent \(money(total)) on \(category.name) \(period).")
+                text = String(localized: "You spent \(money(total)) on \(label(category)) \(period).")
             } else if let payee {
                 text = String(localized: "You spent \(money(total)) at \(payee.name) \(period).")
             } else {
@@ -83,7 +95,7 @@ struct MoneyAnswerEngine: Sendable {
             }
             text = String(localized: "No spending recorded \(period).")
         case .topCategories:
-            let names = Dictionary(uniqueKeysWithValues: categories.map { ($0.id, $0.name) })
+            let names = Dictionary(uniqueKeysWithValues: categories.map { ($0.id, label($0)) })
             let totals = Dictionary(grouping: matching) { $0.categoryID }
                 .map { (name: $0.key.flatMap { names[$0] } ?? String(localized: "Uncategorized"),
                         total: $0.value.reduce(Decimal(0)) { $0 + $1.amount }) }

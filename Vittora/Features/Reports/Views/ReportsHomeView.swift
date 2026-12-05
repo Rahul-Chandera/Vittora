@@ -11,6 +11,11 @@ struct ReportsHomeView: View {
     @State private var pendingReportEnd: Date?
     @State private var showAskMoney = false
 
+    /// Set by `--ui-test-present=ask-money`, which only the screenshot scripts pass:
+    /// the Mac capture cannot click, so the sheet has to open itself.
+    static let presentsAskMoneyForCapture = ProcessInfo.processInfo.arguments
+        .contains("--ui-test-present=ask-money")
+
     // Computed, not stored: the accent-derived colours below read the current
     // theme, and a `let` captured them once at init so switching accent left
     // these icons on the old one until the view was recreated.
@@ -91,7 +96,9 @@ struct ReportsHomeView: View {
             }
             .background(VColors.groupedBackground)
             .navigationTitle(String(localized: "Reports"))
-            .sheet(isPresented: $showAskMoney) { AskMoneyView() }
+            // Page-sized: the answer comes with its transaction list, which is cramped in
+            // the default form sheet on iPad and Mac.
+            .sheet(isPresented: $showAskMoney) { AskMoneyView().presentationSizing(.page) }
             .navigationDestination(for: ReportType.self) { type in
                 reportView(for: type)
                     .advertisesHandoff(.reportDetail(type: type.rawValue, start: nil, end: nil))
@@ -117,6 +124,8 @@ struct ReportsHomeView: View {
         // from whenever the tab first appeared. Adding a transaction and coming
         // back showed stale figures — and on a fresh launch it showed zeroes.
         .task(id: appState.transactionsRefreshVersion) {
+            // After the seed's change notice, so the answer is computed from its data.
+            if Self.presentsAskMoneyForCapture, appState.transactionsRefreshVersion > 0 { showAskMoney = true }
             if vm == nil {
                 vm = ReportsHomeViewModel(
                     transactionRepository: dependencies.reportingTransactionRepository,

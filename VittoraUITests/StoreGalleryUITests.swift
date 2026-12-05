@@ -35,7 +35,7 @@ final class StoreGalleryUITests: XCTestCase {
         let taxCountry: String?
     }
 
-    private enum Step {
+    private enum Step: Equatable {
         /// The tab (or deep link) alone is the screen.
         case none
         /// Budgets → Household (M3.4).
@@ -46,6 +46,8 @@ final class StoreGalleryUITests: XCTestCase {
         /// settlement and an emergency-fund transfer) have no category, which
         /// sits badly under a headline about category suggestions.
         case categorisedTransaction
+        /// A sheet the app opens itself under `--ui-test-present=…`; wait for this element.
+        case sheet(String)
     }
 
     private struct Shot {
@@ -82,6 +84,12 @@ final class StoreGalleryUITests: XCTestCase {
         // leads with insight cards that read oddly on the demo data.
         Shot(name: "09-reports", tab: "reports", url: "vittora://report/monthly"),
         Shot(name: "10-yearinreview", tab: "reports", url: "vittora://report/yearInReview"),
+        // 1.8.2. Unnumbered: make_marketing.py's GALLERY sets the upload order,
+        // and the numbered names stay as they are for make_cpp.py and make_header.py.
+        Shot(name: "ask", tab: "reports", step: .sheet("ask-money-answer"),
+             extraArguments: ["--ui-test-present=ask-money"]),
+        Shot(name: "assignmoney", tab: "budgets", step: .sheet("assign-money-ready"),
+             extraArguments: ["--ui-test-present=assign-money"]),
     ]
 
     private static var configURL: URL {
@@ -213,6 +221,11 @@ final class StoreGalleryUITests: XCTestCase {
                     let to = firstRow.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
                     from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.5)
                 }
+            }
+        case .sheet(let identifier):
+            guard app.descendants(matching: .any)[identifier].firstMatch.waitForExistence(timeout: 20) else {
+                XCTFail("\(name): \(identifier) never appeared")
+                return false
             }
         case .tax:
             if !isPad {

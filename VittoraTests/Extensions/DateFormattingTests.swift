@@ -207,7 +207,9 @@ struct DateFormattingTests {
 
     @Test("Is in same year")
     func testIsInSameYear() {
-        let date = Date()
+        // Fixed mid-year date: from a bare Date() in December, +1 month is
+        // January of the next year, so this failed every December.
+        let date = calendar.date(from: DateComponents(year: 2026, month: 6, day: 15)) ?? Date()
         let nextMonth = calendar.date(byAdding: .month, value: 1, to: date) ?? date
         #expect(date.isInSameYear(as: nextMonth) == true)
     }

@@ -98,7 +98,9 @@ struct AssignMoneyView: View {
                     TextField(money(0), text: Binding(
                         get: { drafts[row.categoryID] ?? "" },
                         set: { drafts[row.categoryID] = $0 }
-                    ))
+                    ), prompt: Text(money(0)))
+                    // On Mac the title was drawn as a "$0.00" label beside every field.
+                    .vFormField(inline: true)
                     #if os(iOS)
                     .keyboardType(.decimalPad)
                     #endif
