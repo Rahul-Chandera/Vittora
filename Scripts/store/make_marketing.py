@@ -576,6 +576,11 @@ def main():
         if dst in GALLERY_SETS or dst.rsplit("-", 1)[0] in GALLERY_SETS:
             # Mac has no Household shot (the capture cannot click), so number what exists.
             present = [k for k in GALLERY if os.path.exists(os.path.join(srcdir, f"{k}.png"))]
+            # Renumbering means a missing slot shifts every name after it, so an
+            # earlier run's files would sit beside these under other numbers.
+            for old in os.listdir(outdir):
+                if old.endswith(".png"):
+                    os.remove(os.path.join(outdir, old))
             for key in sorted(set(GALLERY) - set(present)):
                 print(f"!! {dst}: no raw capture for '{key}'")
             for index, key in enumerate(present):
