@@ -81,7 +81,11 @@ final class AskMoneyViewModel {
             let categories = try await categoryRepository.fetchAll()
             let payees = try await payeeRepository.fetchAll()
             payeeNames = Dictionary(payees.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
-            let (question, usedModel) = await interpret(categories.map(\.name), payees.map(\.name))
+            // Built-in categories are stored in English but shown translated; a question
+            // may use either name.
+            var seen = Set<String>()
+            let categoryNames = categories.flatMap { [$0.name, $0.displayName] }.filter { seen.insert($0).inserted }
+            let (question, usedModel) = await interpret(categoryNames, payees.map(\.name))
             answer = try await engine.answer(question, currencyCode: currencyCode)
             askedQuestion = asked
             understoodByModel = usedModel

@@ -64,6 +64,60 @@ resolve_window_id() {
   swift "$WINDOW_ID_SWIFT" Vittora 2>/dev/null || true
 }
 
+# A macOS sheet is a window of its own, so `screencapture -l` of the main window
+# leaves it out. Same CGWindowList query, but every window: "id x y w h" per line.
+ALL_WINDOWS_SWIFT="$(mktemp -t vittora-wins).swift"
+cat > "$ALL_WINDOWS_SWIFT" <<'SWIFT'
+import CoreGraphics
+import Foundation
+
+guard let windows = CGWindowListCopyWindowInfo(
+    [.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID
+) as? [[String: Any]] else { exit(1) }
+for w in windows where (w[kCGWindowOwnerName as String] as? String) == "Vittora" {
+    guard let id = w[kCGWindowNumber as String] as? Int,
+          let b = w[kCGWindowBounds as String] as? [String: Any],
+          let x = b["X"] as? Double, let y = b["Y"] as? Double,
+          let width = b["Width"] as? Double, let height = b["Height"] as? Double,
+          width > 200, height > 200
+    else { continue }
+    print(id, Int(x), Int(y), Int(width), Int(height))
+}
+SWIFT
+
+# Paste every other sizeable Vittora window lying inside the main one (the sheet)
+# onto the main window's capture, at its on-screen offset.
+composite_sheets() {
+  local main_id="$1" png="$2" tmpdir
+  tmpdir="$(mktemp -d)"
+  swift "$ALL_WINDOWS_SWIFT" 2>/dev/null > "$tmpdir/windows.txt" || true
+  while read -r id _; do
+    [ "$id" = "$main_id" ] && continue
+    screencapture -x -o -l"$id" -t png "$tmpdir/$id.png"
+  done < "$tmpdir/windows.txt"
+  python3 - "$main_id" "$png" "$tmpdir" <<'PY'
+import os, sys
+from PIL import Image
+main_id, png, tmp = sys.argv[1:]
+wins = {}
+for line in open(os.path.join(tmp, "windows.txt")):
+    i, x, y, w, h = line.split(); wins[i] = tuple(map(int, (x, y, w, h)))
+mx, my, mw, mh = wins[main_id]
+base = Image.open(png).convert("RGBA"); scale = base.width / mw
+pasted = 0
+for i, (x, y, w, h) in wins.items():
+    inside = mx <= x and my <= y and x + w <= mx + mw and y + h <= my + mh
+    path = os.path.join(tmp, i + ".png")
+    if i == main_id or not inside or not os.path.exists(path): continue
+    sheet = Image.open(path).convert("RGBA")
+    base.alpha_composite(sheet, (round((x - mx) * scale), round((y - my) * scale)))
+    pasted += 1
+base.save(png)
+print(f"    composited {pasted} sheet window(s)")
+PY
+  rm -rf "$tmpdir"
+}
+
 # Same slot names as StoreGalleryUITests, so make_marketing.py frames both with
 # the same headlines. No 04-household on Mac: it is reached by a click, and this
 # script cannot click (UI input needs Accessibility permission). The sidebar
@@ -78,6 +132,8 @@ SHOTS=(
   "reports|vittora://report/cashFlowForecast|08-cashflowforecast"
   "reports|vittora://report/monthly|09-reports"
   "reports|vittora://report/yearInReview|10-yearinreview"
+  "reports|-|ask"
+  "budgets|-|assignmoney"
 )
 
 echo "==> $SET_NAME on this Mac, locale=$LOCALE region=$REGION"
@@ -106,6 +162,9 @@ for entry in "${SHOTS[@]}"; do
   # placeholder filling half the window.
   select_arg=""
   [ "$name" = "02-transactions" ] && select_arg="--ui-test-select-first-transaction"
+  # 1.8.2 sheets: the app opens them itself once the demo seed has landed.
+  [ "$name" = "ask" ] && select_arg="--ui-test-present=ask-money"
+  [ "$name" = "assignmoney" ] && select_arg="--ui-test-present=assign-money"
 
   pkill -f "$APP/Contents/MacOS/Vittora" >/dev/null 2>&1 || true
   sleep 2
@@ -143,9 +202,10 @@ for entry in "${SHOTS[@]}"; do
   # -o drops the drop shadow so the corners stay transparent; compose_mac
   # composites its own shadow.
   screencapture -x -o -l"$WIN_ID" -t png "$OUT/$name.png"
+  case "$name" in ask|assignmoney) composite_sheets "$WIN_ID" "$OUT/$name.png" ;; esac
   echo "    $name.png"
 done
 
 pkill -f "$APP/Contents/MacOS/Vittora" >/dev/null 2>&1 || true
-rm -f "$WINDOW_ID_SWIFT"
+rm -f "$WINDOW_ID_SWIFT" "$ALL_WINDOWS_SWIFT"
 echo "==> raw captures in $OUT"

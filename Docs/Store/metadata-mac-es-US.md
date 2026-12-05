@@ -1,5 +1,7 @@
 # App Store Metadata — macOS platform tab, es-US (Spanish)
 
+**Refreshed 2026-12-05 for 1.8.2.** Same additions as the Mac en-US tab, with the catalogue's own names (Pregunta sobre tu dinero, Asignar dinero, Registrar gasto). Plaid no longer named. No Action button, tap-to-pay or payment-alert triggers (iPhone only).
+
 **Refreshed 2026-10-06 for 1.8.0 (build 13).** Promotional text and Description now cover the 1.8.0 feature set: tax estimates for five countries, household sharing, sinking funds, sub-categories, the financial health score, spending outlook and what-if, net worth over time, the unusual-spending and budget insights, on-device category suggestions and the Apple Intelligence month summary. AI is named only for those last two ("on supported devices"); the health score, outlook and insights are rules-based. Vittora Pro is named only where a feature is Pro, and household sharing is free. Apple Wallet import is not mentioned (ships dark). **Mac:** Live Activities, the interactive widget, Watch voice entry and multi-page scanning are iOS-only and are not claimed. **Corrected 2026-10-10:** the copy no longer says household invitations are accepted only on iPhone or iPad. That was wrong: `HouseholdShareAcceptance.swift` has a macOS branch (`NSApplicationDelegate`) since #290, and the Mac build carries `CKSharingSupported` and the CloudKit entitlement.
 
 The macOS tab for the **Spanish (Mexico)** / `es-MX` localization, which is what
@@ -40,69 +42,68 @@ Vittora: Finanzas Personales
 Tu dinero, privado en tu Mac
 ```
 
-## Promotional Text (170 max — 148)
+## Promotional Text (170 max — 152)
 
 ```
-Nuevo en 1.8: impuestos para cinco países, presupuestos del hogar compartidos e informes más útiles en tu Mac. Sin conectar tu banco y sin anuncios.
+Nuevo en 1.8.2 en tu Mac: pregunta sobre tu dinero con tus palabras, asigna los ingresos del mes e importa tus estados de cuenta. Sin conectar tu banco.
 ```
 
-## Description (4000 max — 3962)
+## Description (4000 max — 3973)
 
 ```
 Vittora es la app de finanzas personales que nunca te pide la contraseña de tu banco.
 
-Sin conexión bancaria. Sin Plaid. Sin servicios externos leyendo tus estados de cuenta. Tú registras lo que gastas y todo se queda en tu iCloud privado: cifrado, sincronizado con tu iPhone y iPad, y totalmente funcional sin internet.
+Sin conexión bancaria y sin servicios externos leyendo tus estados de cuenta. Tú registras lo que gastas y todo se queda en tu iCloud privado: cifrado, sincronizado con tu iPhone y iPad, y totalmente funcional sin internet.
 
 HECHA PARA LA MAC
 • Navegación completa con el teclado: recorre cada pantalla y formulario sin tocar el mouse
 • Una ventana de Mac de verdad, del tamaño que tú quieras, no una app de teléfono estirada
-• Desbloquea con Touch ID o tu contraseña
-• Importa y exporta CSV, y adjunta recibos y documentos desde el Finder
+• Desbloquea con Touch ID o tu contraseña, y adjunta recibos desde el Finder
 
 REGISTRA CADA MONTO
 • Anota gastos, ingresos y transferencias en segundos
-• Sugerencias de categoría que aprenden de tu propio historial, en tu Mac
-• Categorías con subcategorías, beneficiarios, cuentas y métodos de pago
-• Busca y filtra todo tu historial al instante
+• Categorías y subcategorías sugeridas según tu historial, en tu Mac; beneficiarios y cuentas
+• Importa estados de cuenta (OFX, QFX, QIF o CSV) y exportaciones de otras apps de presupuesto
+• Cuentas en varias monedas, sumadas en tu moneda principal
+• Busca en todo tu historial al instante, y exporta CSV cuando quieras
+
+PREGUNTA SOBRE TU DINERO
+• Pregunta con tus palabras: «¿cuánto gasté en restaurantes el mes pasado?»
+• Cada cifra sale de tus propios registros; con Apple Intelligence en las Mac compatibles entiende más formas de preguntar
 
 CONTINÚA EN OTRO DISPOSITIVO
 • Empieza una transacción en el iPhone y termínala en la Mac
 • Encuentra cualquier transacción desde Spotlight
-• Pregúntale a Siri cuánto gastaste, o registra un gasto con la voz
+• Registrar gasto en Atajos, y pregúntale a Siri cuánto gastaste
 
 PRESUPUESTOS QUE TE SIGUEN EL PASO
 • Presupuestos semanales, mensuales, trimestrales o anuales por categoría
 • Avisos por color antes de pasarte, no después
-• Hogar compartido: presupuestos compartidos por iCloud, gasto por miembro y control de quién puede editar
+• Asignar dinero reparte los ingresos del mes por categoría; lo que no gastes pasa al siguiente
+• Hogar compartido por iCloud: presupuestos en común, gasto por miembro y control de quién edita
 
 METAS DE AHORRO Y FONDOS COMPARTIDOS
-• Define un objetivo, registra aportes y mira avanzar el progreso
-• Varias metas pueden usar la misma cuenta, y Vittora te avisa cuando suman más de lo que hay en ella
+• Define objetivos, mira avanzar el progreso y usa una misma cuenta para varias metas
 
 INFORMES QUE EXPLICAN TU DINERO
 • Salud financiera y una perspectiva de gastos con escenarios de «qué pasaría si»
-• Patrimonio neto a lo largo del tiempo, pronóstico de flujo de efectivo y resumen anual
-• Resumen mensual con una explicación en palabras sencillas, escrita por Apple Intelligence en las Mac compatibles
-• Alertas de gastos inusuales y sugerencias de presupuesto basadas solo en tus registros
-• Desglose por categoría, regla 50/30/20, fondo de emergencia y auditoría de suscripciones
-• Informes personalizados y exportación mensual y anual en PDF
+• Patrimonio neto en el tiempo, pronóstico de flujo de efectivo y resumen anual
+• Resumen del mes en palabras sencillas, por Apple Intelligence en las Mac compatibles
+• Alertas de gastos inusuales y sugerencias de presupuesto según tus registros
+• Desglose por categoría, 50/30/20, fondo de emergencia, auditoría de suscripciones, informes personalizados y PDF
 
 TU AÑO EN RESUMEN
-• Total gastado, categorías principales, mes más alto y logros
-• Compártelo como imagen; los montos se omiten de forma predeterminada
+• Total gastado, categorías principales, mes más alto y logros, para compartir como imagen sin montos
 
 IMPUESTOS PARA CINCO PAÍSES
-• Estados Unidos, Reino Unido, Canadá (todas las provincias y territorios), Australia e India
-• Cuánto espacio te queda este año en 401(k), IRA y HSA
-• Estimaciones educativas, calculadas en tu Mac
+• Estados Unidos, Reino Unido, Canadá, Australia e India
+• Margen en 401(k), IRA y HSA; estimaciones educativas, calculadas en tu Mac
 
 PRESTA Y DIVIDE
-• Registra lo que prestaste o pediste prestado
-• Divide gastos de grupo y mira quién le debe a quién
+• Registra lo que prestaste o pediste prestado, y divide gastos de grupo para ver quién debe a quién
 
 RECURRENTES, RESUELTO
-• Sueldo, renta, suscripciones: configúralos una vez y Vittora los registra
-• Vista de próximos y recordatorios con horas de silencio
+• Sueldo, renta, suscripciones: configúralos una vez y Vittora los registra, con recordatorios
 
 PRIVADA POR DISEÑO
 • Funciona sin internet; la sincronización es opcional y solo por tu iCloud personal
@@ -110,16 +111,15 @@ PRIVADA POR DISEÑO
 • Borra todos tus datos cuando quieras
 
 ACCESIBILIDAD
-• VoiceOver, texto dinámico y contraste revisados en toda la app
-• Tema negro y colores de acento
+• VoiceOver, texto dinámico y contraste en toda la app; tema negro y colores de acento
 
 Vittora es gratis, en todos tus dispositivos.
 
-Tus registros, tus gastos compartidos, el hogar compartido, la sincronización con iCloud y la exportación a CSV siguen siendo gratis, siempre. Vittora Pro es una mejora opcional que desbloquea el análisis de futuro: estimaciones fiscales y comparación de regímenes, salud financiera, perspectiva de gastos, pronóstico de flujo de efectivo, auditoría de suscripciones, el informe 50/30/20, el fondo de emergencia, informes personalizados con PDF y escaneo de recibos ilimitado. Sin Pro tienes cinco escaneos al mes, y todo lo que ya creaste sigue siendo tuyo.
+Tus registros, tus gastos compartidos, el hogar compartido, la sincronización con iCloud y la exportación a CSV siguen siendo gratis, siempre. Vittora Pro es una mejora opcional que desbloquea Pregunta sobre tu dinero y el análisis de futuro: estimaciones fiscales y comparación de regímenes, salud financiera, perspectiva de gastos, pronóstico de flujo de efectivo, auditoría de suscripciones, 50/30/20, fondo de emergencia, informes personalizados con PDF y escaneo de recibos ilimitado. Sin Pro tienes cinco escaneos al mes, y todo lo que creaste sigue siendo tuyo.
 
 Vittora Pro está disponible por mes, por año con 7 días de prueba gratis, o como compra única Lifetime.
 
-Requiere macOS 26. También disponible para iPhone, iPad y Apple Watch.
+También disponible para iPhone, iPad y Apple Watch.
 ```
 
 ## Keywords (100 max)
@@ -136,7 +136,7 @@ presupuesto,gastos,finanzas personales,ahorro,dinero,control de gastos,recibos,d
 
 ## What's New
 
-Use the Spanish section of `WHATS_NEW_1.8.0.md`, without its "ON IPHONE AND APPLE WATCH" section (iPhone-only features).
+Use the Spanish Mac section of `WHATS_NEW_1.8.2.md`.
 
 ---
 
@@ -150,4 +150,4 @@ Use the Spanish section of `WHATS_NEW_1.8.0.md`, without its "ON IPHONE AND APPL
   universal purchase, so a Mac buyer already owns the iOS app.
 - Touch ID wording says "o tu contraseña" deliberately: plenty of Macs have no
   Touch ID sensor, and `LocalAuthentication` falls back to the password there.
-- **Screenshots** are the 1.8.0 gallery in `Marketing/AppStore/` (beside the repo): mac-es. Regenerate with the scripts in `Scripts/store/` — see `Docs/Store/screenshots/README.md`.
+- **Screenshots** are the 1.8.2 gallery in `Marketing/AppStore/` (beside the repo): mac-es. Regenerate with the scripts in `Scripts/store/` — see `Docs/Store/screenshots/README.md`.

@@ -34,7 +34,14 @@ struct AskMoneyView: View {
             }
         }
         .task {
-            if vm == nil { vm = dependencies.makeAskMoneyViewModel() }
+            if vm == nil {
+                let model = dependencies.makeAskMoneyViewModel()
+                vm = model
+                if ReportsHomeView.presentsAskMoneyForCapture,
+                   let top = AskMoneyViewModel.Suggestion.all.first(where: { $0.id == "top" }) {
+                    await model.ask(top, currencyCode: currencyCode)
+                }
+            }
         }
     }
 
