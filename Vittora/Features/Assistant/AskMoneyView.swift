@@ -52,8 +52,11 @@ struct AskMoneyView: View {
                 TextField(
                     String(localized: "For example: how much did I spend on dining last month?"),
                     text: Bindable(vm).questionText,
+                    prompt: Text(String(localized: "For example: how much did I spend on dining last month?")),
                     axis: .vertical
                 )
+                // On Mac the title was drawn as a label to the left of an empty field.
+                .vFormField()
                 .lineLimit(1...4)
                 .focused($questionFocused)
                 .submitLabel(.search)

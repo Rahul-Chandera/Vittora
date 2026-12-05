@@ -64,58 +64,42 @@ resolve_window_id() {
   swift "$WINDOW_ID_SWIFT" Vittora 2>/dev/null || true
 }
 
-# A macOS sheet is a window of its own, so `screencapture -l` of the main window
-# leaves it out. Same CGWindowList query, but every window: "id x y w h" per line.
-ALL_WINDOWS_SWIFT="$(mktemp -t vittora-wins).swift"
-cat > "$ALL_WINDOWS_SWIFT" <<'SWIFT'
+# A macOS sheet is a window of its own (macOS 26 draws a page sheet in a window
+# that also holds a dimmed copy of its parent), so `screencapture -l` of the main
+# window leaves it out, and pasting the sheet window's own capture on top doubled
+# the parent. Instead take what is actually on screen over the main window's
+# bounds, and give it the window capture's alpha for the transparent corners.
+WINDOW_BOUNDS_SWIFT="$(mktemp -t vittora-bounds).swift"
+cat > "$WINDOW_BOUNDS_SWIFT" <<'SWIFT'
 import CoreGraphics
 import Foundation
 
-guard let windows = CGWindowListCopyWindowInfo(
-    [.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID
-) as? [[String: Any]] else { exit(1) }
-for w in windows where (w[kCGWindowOwnerName as String] as? String) == "Vittora" {
-    guard let id = w[kCGWindowNumber as String] as? Int,
-          let b = w[kCGWindowBounds as String] as? [String: Any],
-          let x = b["X"] as? Double, let y = b["Y"] as? Double,
-          let width = b["Width"] as? Double, let height = b["Height"] as? Double,
-          width > 200, height > 200
-    else { continue }
-    print(id, Int(x), Int(y), Int(width), Int(height))
-}
+let wanted = Int(CommandLine.arguments[1]) ?? -1
+guard let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID)
+        as? [[String: Any]],
+      let w = windows.first(where: { ($0[kCGWindowNumber as String] as? Int) == wanted }),
+      let b = w[kCGWindowBounds as String] as? [String: Any],
+      let x = b["X"] as? Double, let y = b["Y"] as? Double,
+      let width = b["Width"] as? Double, let height = b["Height"] as? Double
+else { exit(1) }
+print("\(Int(x)),\(Int(y)),\(Int(width)),\(Int(height))")
 SWIFT
 
-# Paste every other sizeable Vittora window lying inside the main one (the sheet)
-# onto the main window's capture, at its on-screen offset.
-composite_sheets() {
-  local main_id="$1" png="$2" tmpdir
-  tmpdir="$(mktemp -d)"
-  swift "$ALL_WINDOWS_SWIFT" 2>/dev/null > "$tmpdir/windows.txt" || true
-  while read -r id _; do
-    [ "$id" = "$main_id" ] && continue
-    screencapture -x -o -l"$id" -t png "$tmpdir/$id.png"
-  done < "$tmpdir/windows.txt"
-  python3 - "$main_id" "$png" "$tmpdir" <<'PY'
-import os, sys
+capture_with_sheet() {
+  local win_id="$1" png="$2" rect region
+  rect="$(swift "$WINDOW_BOUNDS_SWIFT" "$win_id" 2>/dev/null)" || { echo "    !! no bounds for window $win_id"; return; }
+  region="$(mktemp -t vittora-region).png"
+  screencapture -x -R"$rect" -t png "$region"
+  python3 - "$png" "$region" <<'PY'
+import sys
 from PIL import Image
-main_id, png, tmp = sys.argv[1:]
-wins = {}
-for line in open(os.path.join(tmp, "windows.txt")):
-    i, x, y, w, h = line.split(); wins[i] = tuple(map(int, (x, y, w, h)))
-mx, my, mw, mh = wins[main_id]
-base = Image.open(png).convert("RGBA"); scale = base.width / mw
-pasted = 0
-for i, (x, y, w, h) in wins.items():
-    inside = mx <= x and my <= y and x + w <= mx + mw and y + h <= my + mh
-    path = os.path.join(tmp, i + ".png")
-    if i == main_id or not inside or not os.path.exists(path): continue
-    sheet = Image.open(path).convert("RGBA")
-    base.alpha_composite(sheet, (round((x - mx) * scale), round((y - my) * scale)))
-    pasted += 1
-base.save(png)
-print(f"    composited {pasted} sheet window(s)")
+png, region = sys.argv[1:]
+window = Image.open(png).convert("RGBA")
+screen = Image.open(region).convert("RGBA").resize(window.size, Image.LANCZOS)
+screen.putalpha(window.getchannel("A"))
+screen.save(png)
 PY
-  rm -rf "$tmpdir"
+  rm -f "$region"
 }
 
 # Same slot names as StoreGalleryUITests, so make_marketing.py frames both with
@@ -188,7 +172,7 @@ for entry in "${SHOTS[@]}"; do
   # between a plain tab and one that also resolves a deep link, and a fixed wait
   # silently produced "no window found" for exactly the deep-linked shots.
   WIN_ID=""
-  for _ in $(seq 1 30); do
+  for _ in $(seq 1 60); do
     WIN_ID="$(resolve_window_id)"
     [ -n "$WIN_ID" ] && break
     sleep 1
@@ -202,10 +186,10 @@ for entry in "${SHOTS[@]}"; do
   # -o drops the drop shadow so the corners stay transparent; compose_mac
   # composites its own shadow.
   screencapture -x -o -l"$WIN_ID" -t png "$OUT/$name.png"
-  case "$name" in ask|assignmoney) composite_sheets "$WIN_ID" "$OUT/$name.png" ;; esac
+  case "$name" in ask|assignmoney) capture_with_sheet "$WIN_ID" "$OUT/$name.png" ;; esac
   echo "    $name.png"
 done
 
 pkill -f "$APP/Contents/MacOS/Vittora" >/dev/null 2>&1 || true
-rm -f "$WINDOW_ID_SWIFT" "$ALL_WINDOWS_SWIFT"
+rm -f "$WINDOW_ID_SWIFT" "$WINDOW_BOUNDS_SWIFT"
 echo "==> raw captures in $OUT"
