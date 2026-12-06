@@ -1,5 +1,7 @@
 # App Store Metadata — en-IN (India storefront)
 
+**Refreshed 2026-12-05 for 1.8.2.** Same additions as en-US (Ask About Your Money, Assign Money, Log Expense in Shortcuts, bank-statement import, multi-currency), plus the filing pack for your CA in the India tax section and UPI narration tidying in the import line. Existing lines tightened to fit.
+
 **Refreshed 2026-10-06 for 1.8.0 (build 13).** Promotional text and Description now cover the 1.8.0 feature set: tax estimates for five countries, household sharing, sinking funds, sub-categories, the financial health score, spending outlook and what-if, net worth over time, the unusual-spending and budget insights, Live Activities, the interactive widget, Watch voice entry, multi-page scanning, on-device category suggestions and the Apple Intelligence month summary. AI is named only for those last two ("on supported devices"); the health score, outlook and insights are rules-based. Vittora Pro is named only where a feature is Pro, and household sharing is free. Apple Wallet import is not mentioned (ships dark).
 
 Paste-ready per field. India uses **en-GB** as its base English variant, so
@@ -36,13 +38,13 @@ Vittora: Personal Finance
 Budgets, tax & daily spending
 ```
 
-## Promotional Text (170 max — 162)
+## Promotional Text (170 max — 153)
 
 ```
-New in 1.8: shared household budgets, Live Activities, smarter reports and FY 2026-27 tax rules. Old vs new regime, cash-limit heads-ups. No bank linking, no ads.
+New in 1.8.2: ask about your money in your own words, a filing pack for your CA, and bank statement import with tidy UPI names. No bank linking, no OTPs.
 ```
 
-## Description (4000 max — 3945)
+## Description (4000 max — 3979)
 
 ```
 Vittora is the personal finance app that never asks for your bank password or OTP.
@@ -53,45 +55,45 @@ No bank linking. No account aggregators reading your statements. You enter what 
 
 TRACK EVERY RUPEE
 • Log expenses, income and transfers in seconds — UPI, card or cash
-• Category suggestions that learn from your own history, on your device
-• Categories with sub-categories, payees and accounts
-• Scan receipts and multi-page documents, and import or export CSV any time
+• Categories and sub-categories, suggested from your own history on your device
+• Import bank statements (OFX, QIF or CSV), with long UPI narrations cut to the payee's name
+• Accounts in more than one currency, added up in your main currency
+• Scan receipts and multi-page documents, and export CSV any time
+
+ASK ABOUT YOUR MONEY
+• Ask in your own words: "how much did I spend on dining last month?"
+• Every figure comes from your own records; with Apple Intelligence it understands more ways of asking
 
 ON YOUR WRIST, HOME SCREEN AND DYNAMIC ISLAND
 • Apple Watch: log an expense with the Digital Crown, or just say "500 for groceries"
-• An interactive widget logs a preset expense without opening the app
 • Live Activities: a running total while you shop, and a countdown to your next bill
-• Home Screen, Lock Screen and StandBy widgets; amounts hidden while locked
+• Home Screen, Lock Screen and StandBy widgets, one that logs a preset expense; amounts hidden while locked
+• Log Expense in Shortcuts: Siri, the Action button, tap-to-pay automations or a bank or UPI payment alert
 
 INDIA TAX, WORKED OUT FOR YOU
-• Old regime vs new regime, side by side, with FY 2026-27 rules
-• 80C, NPS under 80CCD(1B) and employer NPS under 80CCD(2), 80D including parents and senior rates, HRA, the standard deduction, cess and surcharge with marginal relief
-• Also estimates tax for the US, UK, Canada and Australia
-
-CASH-LIMIT HEADS-UPS
-• A quiet heads-up when an entry crosses a limit worth knowing about — cash receipts under Section 269ST, cash business expenses under 40A(3), large cash deposits that get reported, the GST registration threshold, and TDS on rent under Section 194-IB
-• Informational only and dismissible. Vittora does not file anything and does not give tax advice
+• Old regime vs new regime, side by side, with FY 2026-27 rules (also US, UK, Canada and Australia)
+• 80C, NPS under 80CCD(1B) and (2), 80D with parents and senior rates, HRA, standard deduction, cess and surcharge with marginal relief
+• A filing pack for your CA: one PDF of the year's income, declared deductions, supporting spending and the regime comparison
+• Heads-ups on cash limits (269ST, 40A(3)), reported cash deposits, the GST threshold and TDS on rent (194-IB). Informational only; Vittora does not file anything or give tax advice
 
 BUDGETS THAT KEEP UP
 • Weekly, monthly, quarterly or yearly budgets per category
-• Colour-coded warnings before you overspend, not after
-• Household sharing: share budgets with family or flatmates through iCloud, by member, and choose who can edit
+• Warnings before you overspend, not after
+• Assign Money gives this month's income a job, category by category; unspent money rolls over
+• Household sharing with family or flatmates through iCloud, by member, with control over who can edit
 
 SAVINGS GOALS AND SINKING FUNDS
-• Set a target and watch the progress ring fill
-• Several goals can share one account; Vittora warns when they claim more than it holds
+• Set targets, watch the progress ring fill, and let several goals share one account
 
 REPORTS THAT EXPLAIN YOUR MONEY
 • Financial health score, and a spending outlook with what-if scenarios
 • Net worth over time, cash flow forecast and an annual summary
 • A plain-language month summary by Apple Intelligence, on supported devices
 • Unusual-spending alerts and budget suggestions from your own records
-• Category breakdown, 50/30/20, emergency fund tracker and subscription audit
-• Custom reports, and monthly and annual PDF export
+• Category breakdown, 50/30/20, emergency fund, subscription audit, custom reports and PDF export
 
 YOUR YEAR IN REVIEW
-• Total spent, top categories, biggest month, top payees and milestones
-• Share it as an image — amounts are left out by default
+• Total spent, top categories, biggest month and milestones, shared as an image with amounts hidden by default
 
 SPLIT & SETTLE
 • Track money lent and borrowed, and split group expenses with friends and flatmates
@@ -100,19 +102,16 @@ RECURRING, HANDLED
 • Salary, rent, subscriptions — set once, logged on schedule, with reminders and quiet hours
 
 PRIVATE BY DESIGN
-• Works fully offline; sync is optional and goes only through your personal iCloud
+• Sync is optional and goes only through your personal iCloud
 • Face ID / Touch ID app lock
 • No ads, no trackers, no analytics resold to anyone
-• In-app support: you see the whole diagnostic summary first, and it never includes your amounts, notes or payees
 • Delete all your data at any time
 
 Vittora is free to use, on every device.
 
-Your records, your splits, household sharing, iCloud sync and CSV export stay free, always. Vittora Pro is an optional upgrade that unlocks the forward-looking analysis: tax estimates and regime comparison, the financial health score, spending outlook, cash flow forecast, subscription audit, the 50/30/20 report, the emergency fund tracker, custom reports with PDF export, and unlimited receipt scanning. Without Pro you get five receipt scans a month; everything you created stays yours.
+Your records, your splits, household sharing, iCloud sync and CSV export stay free, always. Vittora Pro is an optional upgrade that unlocks Ask About Your Money and the forward-looking analysis: tax estimates, regime comparison and the CA filing pack, health score, spending outlook, cash flow forecast, subscription audit, 50/30/20, emergency fund, custom reports with PDF export, and unlimited receipt scanning. Without Pro you get five scans a month; everything you created stays yours.
 
-Vittora Pro is available monthly, yearly with a 7-day free trial, or as a one-time Lifetime purchase.
-
-Requires iOS 26, iPadOS 26 or macOS 26.
+Pro comes monthly, yearly with a 7-day free trial, or as a one-time Lifetime purchase.
 ```
 
 ## Keywords (100 max — 95; revised for 1.8.1)
@@ -131,7 +130,7 @@ budget,expense tracker,money manager,savings,tax,regime,80C,UPI,GST,shared budge
 
 ## What's New
 
-Use the English section of `WHATS_NEW_1.8.0.md`.
+Use the English section of `WHATS_NEW_1.8.2.md`.
 
 ## Category / Age Rating (unchanged)
 
@@ -152,6 +151,6 @@ Use the English section of `WHATS_NEW_1.8.0.md`.
   It is a single line so the listing stays readable for English-first users.
   Remove it if App Store Connect flags mixed-script Description content, which it
   has not historically.
-- **Screenshots** are the 1.8.0 gallery in `Marketing/AppStore/` (beside the repo): iphone-69-in / iphone-65-in / ipad-13-in / watch-in (English, $) or the -hi sets (Hindi, ₹). Regenerate with the scripts in `Scripts/store/` — see `Docs/Store/screenshots/README.md`.
+- **Screenshots** are the 1.8.2 gallery in `Marketing/AppStore/` (beside the repo): iphone-69-in / iphone-65-in / ipad-13-in / watch-in (English, $) or the -hi sets (Hindi, ₹). Regenerate with the scripts in `Scripts/store/` — see `Docs/Store/screenshots/README.md`.
 - "Top payees" replaces en-US's "top merchants" — payee is the term the app uses
   in English throughout, and merchant reads as US retail.

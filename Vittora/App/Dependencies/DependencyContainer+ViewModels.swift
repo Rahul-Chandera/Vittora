@@ -36,11 +36,12 @@ extension DependencyContainer {
             accountRepository: accountRepository,
             categoryRepository: categoryRepository,
             budgetRepository: budgetRepository,
-            recurringRuleRepository: recurringRuleRepository
+            recurringRuleRepository: recurringRuleRepository,
+            exchangeRates: exchangeRateStore
         )
         return DashboardViewModel(
             dashboardDataUseCase: dataUseCase,
-            monthComparisonUseCase: MonthComparisonUseCase(transactionRepository: transactionRepository)
+            monthComparisonUseCase: MonthComparisonUseCase(transactionRepository: reportingTransactionRepository)
         )
     }
 
@@ -160,6 +161,18 @@ extension DependencyContainer {
         ManageSavedTransactionFiltersUseCase(store: savedTransactionFilterStore)
     }
 
+    func makeAskMoneyViewModel() -> AskMoneyViewModel {
+        AskMoneyViewModel(
+            engine: MoneyAnswerEngine(
+                transactionRepository: reportingTransactionRepository,
+                categoryRepository: categoryRepository,
+                payeeRepository: payeeRepository
+            ),
+            categoryRepository: categoryRepository,
+            payeeRepository: payeeRepository
+        )
+    }
+
     func makeTransactionCSVImportViewModel() -> TransactionCSVImportViewModel {
         TransactionCSVImportViewModel(
             importUseCase: ImportTransactionsFromCSVUseCase(
@@ -187,7 +200,8 @@ extension DependencyContainer {
             ),
             transactionRepository: transactionRepository,
             accountRepository: accountRepository,
-            payeeRepository: payeeRepository
+            payeeRepository: payeeRepository,
+            categoryRepository: categoryRepository
         )
     }
 

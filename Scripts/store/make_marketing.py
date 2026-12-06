@@ -30,7 +30,23 @@ PALETTE = {
     "08-cashflowforecast":  {"top": (248, 245, 236), "bottom": (238, 229, 210), "glow": (214, 178, 106)},
     "09-reports":           {"top": (243, 241, 250), "bottom": (223, 217, 241), "glow": (146, 128, 220)},
     "10-yearinreview":      {"top": (232, 246, 240), "bottom": (198, 232, 219), "glow": (52, 190, 150)},
+    "ask":                  {"top": (243, 241, 250), "bottom": (223, 217, 241), "glow": (146, 128, 220)},
+    "assignmoney":          {"top": (248, 245, 236), "bottom": (238, 229, 210), "glow": (214, 178, 106)},
 }
+
+# Upload order of the iPhone, iPad and Mac galleries (1.8.2). Raw captures keep
+# their old names, which make_cpp.py and make_header.py use; framed files are
+# renumbered in this order, and raw captures not listed here are not framed.
+# Budgets and Cash Flow Forecast made way for Ask and Assign Money.
+GALLERY = ["01-dashboard", "ask", "assignmoney", "02-transactions", "04-household",
+           "05-tax", "06-healthscore", "07-networth", "09-reports", "10-yearinreview"]
+GALLERY_SETS = ("iphone-69", "iphone-65", "ipad-13", "mac")
+
+
+def gallery_name(index, key):
+    """01-dashboard at index 2 -> "03-dashboard.png"; ask at index 1 -> "02-ask.png"."""
+    slug = key.split("-", 1)[1] if key[:2].isdigit() else key
+    return f"{index + 1:02d}-{slug}.png"
 DEFAULT_PAL = PALETTE["01-dashboard"]
 
 # Watch slots are keyed by the screen suffix, because the raw filename carries
@@ -88,6 +104,8 @@ COPY_BY_LOCALE = {
         "08-cashflowforecast": ("See What's\nAhead",            "A 90-day cash flow forecast from your own records"),
         "09-reports":         ("Your Month,\nin Plain Words",  "Summaries by Apple Intelligence, where available"),
         "10-yearinreview":    ("Your Year,\nWrapped",          "Total spent, top categories, and your biggest month"),
+        "ask":                ("Ask About\nYour Money",        "Answers worked out from your own records"),
+        "assignmoney":        ("Give Every\nDollar a Job",     "Spread this month's income across categories"),
     },
     "es": {
         "01-dashboard":       ("Todo de\nun Vistazo",          "Ingresos, gastos, presupuestos y metas en un lugar"),
@@ -100,6 +118,8 @@ COPY_BY_LOCALE = {
         "08-cashflowforecast": ("Mira lo que\nViene",           "Pronóstico de flujo de efectivo a 90 días con tus datos"),
         "09-reports":         ("Tu Mes, en\nPalabras Claras",  "Resúmenes con Apple Intelligence, donde esté disponible"),
         "10-yearinreview":    ("Tu Año\nen Resumen",           "Total gastado, categorías principales y tu mes más alto"),
+        "ask":                ("Pregunta sobre\ntu Dinero",    "Respuestas calculadas con tus propios registros"),
+        "assignmoney":        ("Asigna\ntu Dinero",            "Reparte los ingresos del mes entre tus categorías"),
     },
     "hi": {
         "01-dashboard":       ("एक नज़र में\nसब कुछ",            "आय, खर्च, बजट और लक्ष्य — एक ही जगह"),
@@ -112,6 +132,8 @@ COPY_BY_LOCALE = {
         "08-cashflowforecast": ("देखें आगे\nक्या है",            "आपके अपने रिकॉर्ड से 90 दिनों का कैश फ़्लो पूर्वानुमान"),
         "09-reports":         ("आपका महीना,\nआसान शब्दों में",    "Apple Intelligence से सारांश, जहाँ उपलब्ध हो"),
         "10-yearinreview":    ("आपका साल,\nएक झलक में",         "कुल खर्च, मुख्य कैटेगरी और सबसे बड़ा महीना"),
+        "ask":                ("अपने पैसों के\nबारे में पूछें",     "जवाब आपके अपने रिकॉर्ड से निकाले गए"),
+        "assignmoney":        ("हर रुपये को\nकाम दें",            "इस महीने की आमदनी हर कैटेगरी में बाँटें"),
     },
 }
 COPY = COPY_BY_LOCALE["en"]
@@ -551,6 +573,21 @@ def main():
         outdir = os.path.join(OUT, dst)
         os.makedirs(outdir, exist_ok=True)
         table = tables[dst]
+        if dst in GALLERY_SETS or dst.rsplit("-", 1)[0] in GALLERY_SETS:
+            # Mac has no Household shot (the capture cannot click), so number what exists.
+            present = [k for k in GALLERY if os.path.exists(os.path.join(srcdir, f"{k}.png"))]
+            # Renumbering means a missing slot shifts every name after it, so an
+            # earlier run's files would sit beside these under other numbers.
+            for old in os.listdir(outdir):
+                if old.endswith(".png"):
+                    os.remove(os.path.join(outdir, old))
+            for key in sorted(set(GALLERY) - set(present)):
+                print(f"!! {dst}: no raw capture for '{key}'")
+            for index, key in enumerate(present):
+                raw_path = os.path.join(srcdir, f"{key}.png")
+                fn(raw_path, os.path.join(outdir, gallery_name(index, key)), table)
+                print(dst, gallery_name(index, key))
+            continue
         for name in sorted(os.listdir(srcdir)):
             key = os.path.splitext(name)[0]
             if not name.endswith(".png"):

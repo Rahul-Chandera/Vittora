@@ -7,6 +7,12 @@ struct BudgetListView: View {
     @Environment(\.currencyCode) private var currencyCode
     @State private var viewModel: BudgetListViewModel?
     @State private var showAddBudget = false
+    @State private var showAssignMoney = false
+
+    /// Set by `--ui-test-present=assign-money`, which only the screenshot scripts
+    /// pass: the Mac capture cannot click, so the sheet has to open itself.
+    private static let presentsAssignMoneyForCapture = ProcessInfo.processInfo.arguments
+        .contains("--ui-test-present=assign-money")
     @State private var navigateDestination: NavigationDestination?
     /// Set by either delete path; the confirmation reads it. Deleting a budget
     /// discards its configuration and progress with no undo, and every other
@@ -231,6 +237,13 @@ struct BudgetListView: View {
                 .accessibilityHint(String(localized: "Opens shared household budgets"))
             }
             ToolbarItem(placement: .primaryAction) {
+                Button(action: { showAssignMoney = true }) {
+                    Label(String(localized: "Assign Money"), systemImage: "square.split.2x2")
+                }
+                .accessibilityIdentifier("budget-assign-money-button")
+                .accessibilityHint(String(localized: "Spreads this month's income across categories"))
+            }
+            ToolbarItem(placement: .primaryAction) {
                 Button(action: { showAddBudget = true }) {
                     Label(String(localized: "Add budget"), systemImage: "plus")
                 }
@@ -238,6 +251,14 @@ struct BudgetListView: View {
                 .accessibilityLabel(String(localized: "Add budget"))
                 .accessibilityHint(String(localized: "Opens the budget form"))
             }
+        }
+        .sheet(isPresented: $showAssignMoney, onDismiss: {
+            Task { await viewModel?.loadBudgets() }
+        }) {
+            // Page-sized: a list of categories, each with an amount field, is
+            // cramped in the default form sheet on iPad and Mac.
+            AssignMoneyView()
+                .presentationSizing(.page)
         }
         .sheet(isPresented: $showAddBudget, onDismiss: {
             guard let viewModel else { return }
@@ -262,6 +283,8 @@ struct BudgetListView: View {
         // was relaunched — not even a tab switch corrected it.
         .onChange(of: appState.refreshVersion(for: .budgets)) { _, _ in
             Task { await viewModel?.loadBudgets() }
+            // After the seed's change notice, so the plan is built from its data.
+            if Self.presentsAssignMoneyForCapture { showAssignMoney = true }
         }
         .task(id: appState.pendingBudgetDetailID) {
             guard let id = appState.pendingBudgetDetailID else { return }
