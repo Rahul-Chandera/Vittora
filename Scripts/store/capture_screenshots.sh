@@ -12,7 +12,11 @@
 #
 # iPhone Duo: set the pose in Device Hub first and pass KEEP_DEVICE=1 (an erase
 # resets the pose). Closed = outer display (default capture); open in portrait =
-# inner display, which needs SCREEN=largest:
+# inner display, which needs SCREEN=largest. Opening lands in landscape (951x669
+# pt): turn the simulator to portrait first, or every inner shot is sideways.
+# The 180-degree fix below assumes one particular portrait: if the framed shots
+# come out upside down, the turn went the other way, so flip the new raws back
+# 180 degrees and re-run make_marketing.py (1.8.2 needed this after a left turn).
 #   KEEP_DEVICE=1 SCREEN=largest capture_screenshots.sh duo-inner "iPhone Duo (Vittora)"
 #   KEEP_DEVICE=1 capture_screenshots.sh duo-outer "iPhone Duo (Vittora)"
 #

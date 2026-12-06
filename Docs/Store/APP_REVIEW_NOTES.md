@@ -228,47 +228,90 @@ need to write two different responses.
 
 ## Paste-ready version (fits the 4000-character limit)
 
-**Strip every Vittora Pro / in-app-purchase sentence before pasting if `MonetizationConfiguration.isStoreKitEnabled` is `false` in the submitted build** — see the caveat at the top of this file.
+**As saved in App Store Connect for 1.8.2 (2026-12-06).** iOS ~3745 characters,
+Mac ~3711. The two differ only in item 2 (devices), item 4 (how to add a
+transaction, App Lock wording, receipt scanning is iPhone and iPad only) and item 5 (no
+VisionKit on Mac). Item 1 says no recording is attached: none is, so don't claim one.
+Re-check items 4 and 5 against the build before each submission — a new Pro feature,
+framework or network request belongs there. The expanded sections above are older and
+stale on Pro, tax countries and Apple Intelligence; trust this block over them.
 
-Fill in the device list in item 2, then paste this whole block as-is —
-~3,530 characters, well under the limit. Same facts as above, tightened.
+### iOS / iPadOS
 
 ```
-1. Screen recording = video is attached
+1. Screen recording: not attached to this update; we can provide one on request
 
 2. Devices and OS tested on
-- iPhone 17 Pro Max, iOS 26.x (physical device)
+- iPhone 17, iOS 26.x (physical device)
 - iPad Pro 13" (M5), iPadOS 26.x (physical device)
-- [Mac model], macOS 26.x (Apple Silicon)
 
 3. App purpose and target audience
-Vittora is a personal finance app for iPhone, iPad, and Mac. It helps individuals and households track income/expenses, manage category budgets, save toward goals, split shared expenses, track informal debts (money lent/borrowed between individuals), and get a lightweight income-tax estimate (U.S. federal or India old-vs-new-regime).
+Vittora is a personal finance app for iPhone, iPad, Apple Watch and Mac. It helps individuals and households track income and expenses, manage category budgets (including sharing budgets with a household through iCloud), save toward goals, split shared expenses, track money lent or borrowed, ask plain-language questions about their own records, and get an educational income-tax estimate for the U.S., U.K., Canada, Australia or India.
 
-Target audience: salaried individuals, freelancers, and households in the U.S. and India who want manual, privacy-first expense tracking without linking a bank account or handing data to a third-party aggregator. Most finance apps require bank-account linking via an aggregator or upload data to a vendor cloud; Vittora works fully offline, storing data on-device and, optionally, syncing only through the user's own private iCloud — never a server we operate.
+Target audience: salaried individuals, freelancers and households who want manual, privacy-first expense tracking without linking a bank account or handing data to an aggregator. Data stays on-device and, optionally, syncs only through the user's own private iCloud — never a server we operate.
 
 4. Setup and access instructions
-No login, account, or demo credentials exist or are needed — Vittora has no accounts, sign-up, or auth server. On first launch the user completes local onboarding (name, currency) and lands in the app with an empty state.
+No login, account or demo credentials exist or are needed — Vittora has no accounts, sign-up or auth server. On first launch the user completes local onboarding (name, currency) and lands in the app with an empty state.
 
-To populate it, add a transaction via the "+" Quick Action on the Dashboard (Expense/Income/Transfer), or create a Budget/Savings Goal from their tabs — immediate, no wizard or file needed.
+To populate it, add a transaction with the "+" button on the Dashboard, or create a Budget or Savings Goal from their tabs. Bank statements (OFX, QFX, QIF, CSV) can also be imported from the Transactions screen (Import Transactions).
 
-App Lock (Face ID/Touch ID) is optional and off by default, so it won't block reviewers unless enabled in Settings.
+App Lock (Face ID/Touch ID) is optional and off by default.
+
+In-app purchases: Vittora is free to download. Vittora Pro (monthly, yearly with a 7-day free trial, or a one-time Lifetime purchase) unlocks Ask About Your Money, tax estimates and regime comparison, health score, spending outlook, cash-flow forecast, subscription audit, 50/30/20, emergency fund, custom reports with PDF export and unlimited receipt scanning. Opening any Pro feature shows the paywall, which has Restore Purchases and Terms/Privacy links. Records, sync, splits, household sharing and CSV export stay free.
 
 5. External services, tools, or platforms
-Only first-party Apple frameworks — no third-party SDKs, analytics, ad networks, or backend servers:
-- iCloud (CloudKit) — optional private-database sync between the user's own devices (NSPersistentCloudKitContainer). Syncs only their iCloud account, never a server we control.
-- VisionKit (VNDocumentCameraViewController) — on-device receipt scanning. Nothing is sent anywhere; it's stored in the local transaction record (and iCloud, if sync is on).
-- Contacts — optional, user-initiated import of a contact's name/photo to label a Payee or Debt record. Copied locally only.
-- LocalAuthentication (Face ID/Touch ID) — optional App Lock; the app receives only a pass/fail result, never biometric data.
-
-No third-party payment processor (all purchases via StoreKit 2; no server-side receipt validation; entitlement on-device only; Restore Purchases on the paywall), no data providers, no AI/ML services beyond Apple's on-device VisionKit.
+No third-party SDKs, analytics, ad networks or backend servers. Apple frameworks only:
+- iCloud (CloudKit): optional private sync between the user's own devices, and CloudKit sharing for household budgets.
+- StoreKit 2: purchases; entitlement is checked on-device, no server validation.
+- Apple Intelligence (Foundation Models), where available: an on-device month summary and help understanding Ask questions. Every figure is computed from the user's records, not by the model.
+- VisionKit: on-device receipt scanning.
+- Contacts: optional, user-initiated import of a name/photo for a payee or debt.
+- LocalAuthentication: optional App Lock; the app receives only pass/fail.
+- App Intents: Siri/Shortcuts actions such as Log Expense.
+The only network request outside iCloud is optional and user-initiated: Settings › Exchange Rates can download the European Central Bank's public daily rates (ecb.europa.eu). Nothing about the user is sent.
 
 6. Regional differences
-Vittora functions identically across regions for all core features (transactions, budgets, savings, debts, splits, sync, App Lock). The only region-aware behavior:
-- Currency: user picks one in Settings (USD, INR, EUR, GBP, JPY, CAD, AUD, SGD, AED) — changes formatting only, not features.
-- Tax Estimator: shows a U.S. federal estimate or an India old-vs-new-regime comparison, based on the user's own selection — available to any user regardless of storefront; nothing is geofenced.
-
-No other content, pricing, or feature differs by region.
+Core features work identically in every region. The user picks a currency (formatting only) and a tax country in their tax profile; every estimator is available to any user regardless of storefront. Nothing is geofenced.
 
 7. Regulated industry / protected material
-Vittora is not a financial institution and needs no special authorization. It does not connect to bank accounts, move money, process payments, or provide licensed financial, tax, legal, or investment advice — stated explicitly in the Terms of Service and on the Tax Estimator screen. All calculations (budgets, tax estimates, reports) derive solely from data the user manually enters and are presented as informational tools, not professional advice. No third-party protected material is used.
+Vittora is not a financial institution and needs no special authorization. It does not connect to bank accounts, move money, process payments, or provide licensed financial, tax, legal or investment advice — stated in the Terms of Service and on the Tax Estimator screen. All calculations derive solely from data the user enters or imports and are presented as informational tools. No third-party protected material is used.
+```
+
+### macOS
+
+```
+1. Screen recording: not attached to this update; we can provide one on request
+
+2. Devices and OS tested on
+- Mac mini (M4 Pro), macOS 27.x (physical device)
+
+3. App purpose and target audience
+Vittora is a personal finance app for iPhone, iPad, Apple Watch and Mac. It helps individuals and households track income and expenses, manage category budgets (including sharing budgets with a household through iCloud), save toward goals, split shared expenses, track money lent or borrowed, ask plain-language questions about their own records, and get an educational income-tax estimate for the U.S., U.K., Canada, Australia or India.
+
+Target audience: salaried individuals, freelancers and households who want manual, privacy-first expense tracking without linking a bank account or handing data to an aggregator. Data stays on-device and, optionally, syncs only through the user's own private iCloud — never a server we operate.
+
+4. Setup and access instructions
+No login, account or demo credentials exist or are needed — Vittora has no accounts, sign-up or auth server. On first launch the user completes local onboarding (name, currency) and lands in the app with an empty state.
+
+To populate it, add a transaction from the Dashboard's Quick Actions (Expense, Income, Transfer), or create a Budget or Savings Goal from their tabs. Bank statements (OFX, QFX, QIF, CSV) can also be imported from the Transactions screen (Import Transactions).
+
+App Lock (Touch ID or password) is optional and off by default.
+
+In-app purchases: Vittora is free to download. Vittora Pro (monthly, yearly with a 7-day free trial, or a one-time Lifetime purchase) unlocks Ask About Your Money, tax estimates and regime comparison, health score, spending outlook, cash-flow forecast, subscription audit, 50/30/20, emergency fund, custom reports with PDF export and unlimited receipt scanning (iPhone and iPad). Opening any Pro feature shows the paywall, which has Restore Purchases and Terms/Privacy links. Records, sync, splits, household sharing and CSV export stay free.
+
+5. External services, tools, or platforms
+No third-party SDKs, analytics, ad networks or backend servers. Apple frameworks only:
+- iCloud (CloudKit): optional private sync between the user's own devices, and CloudKit sharing for household budgets.
+- StoreKit 2: purchases; entitlement is checked on-device, no server validation.
+- Apple Intelligence (Foundation Models), where available: an on-device month summary and help understanding Ask questions. Every figure is computed from the user's records, not by the model.
+- Contacts: optional, user-initiated import of a name/photo for a payee or debt.
+- LocalAuthentication: optional App Lock; the app receives only pass/fail.
+- App Intents: Siri/Shortcuts actions such as Log Expense.
+The only network request outside iCloud is optional and user-initiated: Settings › Exchange Rates can download the European Central Bank's public daily rates (ecb.europa.eu). Nothing about the user is sent.
+
+6. Regional differences
+Core features work identically in every region. The user picks a currency (formatting only) and a tax country in their tax profile; every estimator is available to any user regardless of storefront. Nothing is geofenced.
+
+7. Regulated industry / protected material
+Vittora is not a financial institution and needs no special authorization. It does not connect to bank accounts, move money, process payments, or provide licensed financial, tax, legal or investment advice — stated in the Terms of Service and on the Tax Estimator screen. All calculations derive solely from data the user enters or imports and are presented as informational tools. No third-party protected material is used.
 ```
