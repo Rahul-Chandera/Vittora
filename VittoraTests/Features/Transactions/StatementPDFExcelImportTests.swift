@@ -372,14 +372,17 @@ private enum BIFFFixture {
         stream += record(0x0203, cell(3, 4) + double(9750.5))
         // Row 4: a formula whose cached result is text, a 16-bit LABEL, and MULRK for
         // withdrawal 0, deposit 150000.00 and balance 159750.50 (both as cents ×100).
-        stream += record(0x0006, cell(4, 0) + [0x00, 0, 0, 0, 0, 0, 0xFF, 0xFF] + Array(repeating: 0, count: 6))
+        let textResult: [UInt8] = [0x00, 0, 0, 0, 0, 0, 0xFF, 0xFF, 0, 0, 0, 0, 0, 0]
+        stream += record(0x0006, cell(4, 0) + textResult)
         stream += record(0x0207, u16(8) + [0x00] + Array("02/04/26".utf8))
         stream += record(0x0204, cell(4, 1) + string16("NEFT CR-ICIC0000001-ACME CORP-SALARY"))
-        stream += record(0x00BD, u16(4) + u16(2)
-            + u16(15) + u32(0 << 2 | 0x02)
-            + u16(15) + u32(15_000_000 << 2 | 0x03)
-            + u16(15) + u32(15_975_050 << 2 | 0x03)
-            + u16(4))
+        var mulRK = u16(4) + u16(2)
+        for rk in [0 << 2 | 0x02, 15_000_000 << 2 | 0x03, 15_975_050 << 2 | 0x03] {
+            mulRK += u16(15)
+            mulRK += u32(rk)
+        }
+        mulRK += u16(4)
+        stream += record(0x00BD, mulRK)
         stream += record(0x000A, [])
 
         if !useMiniStream {
@@ -412,11 +415,13 @@ private enum BIFFFixture {
         var header = [UInt8](repeating: 0, count: 512)
         func put(_ bytes: [UInt8], at offset: Int) { header.replaceSubrange(offset..<(offset + bytes.count), with: bytes) }
         put([0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1], at: 0)
-        put(u16(0x3E) + u16(3) + u16(0xFFFE) + u16(9) + u16(6), at: 0x18)
+        put([0x3E, 0x00, 0x03, 0x00, 0xFE, 0xFF, 0x09, 0x00, 0x06, 0x00], at: 0x18)   // versions, byte order, shifts
         put(u32(1), at: 0x2C)                         // FAT sectors
         put(u32(1), at: 0x30)                         // first directory sector
         put(u32(4096), at: 0x38)                      // mini stream cutoff
-        put(u32(useMiniStream ? 2 : end) + u32(useMiniStream ? 1 : 0) + u32(end) + u32(0), at: 0x3C)
+        put(u32(useMiniStream ? 2 : end), at: 0x3C)      // first mini FAT sector
+        put(u32(useMiniStream ? 1 : 0), at: 0x40)        // mini FAT sectors
+        put(u32(end), at: 0x44)                           // no DIFAT sectors
         put(u32(0), at: 0x4C)                         // DIFAT[0] = FAT in sector 0
         for index in 1..<109 { put(u32(0xFFFF_FFFF), at: 0x4C + index * 4) }
 
@@ -429,7 +434,7 @@ private enum BIFFFixture {
             }
             bytes.replaceSubrange(0x40..<0x42, with: u16(units.count * 2))
             bytes[0x42] = type
-            bytes.replaceSubrange(0x44..<0x50, with: u32(0xFFFF_FFFF) + u32(0xFFFF_FFFF) + u32(0xFFFF_FFFF))
+            bytes.replaceSubrange(0x44..<0x50, with: Array(repeating: 0xFF, count: 12))
             bytes.replaceSubrange(0x74..<0x7C, with: u32(start) + u32(UInt32(size)))
             return bytes
         }

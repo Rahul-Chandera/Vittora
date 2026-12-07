@@ -78,10 +78,8 @@ private nonisolated struct CompoundFile {
             let name = String(decoding: (0..<units).map {
                 UInt16(directoryBytes[offset + $0 * 2]) | UInt16(directoryBytes[offset + $0 * 2 + 1]) << 8
             }, as: UTF16.self)
-            let start = UInt32(directoryBytes[offset + 0x74]) | UInt32(directoryBytes[offset + 0x75]) << 8
-                | UInt32(directoryBytes[offset + 0x76]) << 16 | UInt32(directoryBytes[offset + 0x77]) << 24
-            let size = Int(directoryBytes[offset + 0x78]) | Int(directoryBytes[offset + 0x79]) << 8
-                | Int(directoryBytes[offset + 0x7A]) << 16 | Int(directoryBytes[offset + 0x7B]) << 24
+            let start = Self.u32(directoryBytes, offset + 0x74) ?? Self.endOfChain
+            let size = Int(Self.u32(directoryBytes, offset + 0x78) ?? 0)
             directory.append((name, type, start, size))
             offset += 128
         }
@@ -104,9 +102,7 @@ private nonisolated struct CompoundFile {
         guard let root = directory.first(where: { $0.type == 5 }) else { return nil }
         let miniStream = Self.chainData(bytes: bytes, fat: fat, start: root.start, sectorSize: sectorSize)
         let miniFATBytes = Self.chainData(bytes: bytes, fat: fat, start: firstMiniFATSector, sectorSize: sectorSize)
-        let miniFAT: [UInt32] = stride(from: 0, to: miniFATBytes.count - 3, by: 4).map {
-            UInt32(miniFATBytes[$0]) | UInt32(miniFATBytes[$0 + 1]) << 8 | UInt32(miniFATBytes[$0 + 2]) << 16 | UInt32(miniFATBytes[$0 + 3]) << 24
-        }
+        let miniFAT: [UInt32] = stride(from: 0, to: miniFATBytes.count - 3, by: 4).compactMap { Self.u32(miniFATBytes, $0) }
         var result: [UInt8] = []
         var sector = entry.start
         var visited = 0
@@ -137,12 +133,12 @@ private nonisolated struct CompoundFile {
 
     private static func u16(_ bytes: [UInt8], _ offset: Int) -> Int? {
         guard offset >= 0, offset + 2 <= bytes.count else { return nil }
-        return Int(bytes[offset]) | Int(bytes[offset + 1]) << 8
+        return Int(littleEndian(bytes, offset, count: 2))
     }
 
     private static func u32(_ bytes: [UInt8], _ offset: Int) -> UInt32? {
         guard offset >= 0, offset + 4 <= bytes.count else { return nil }
-        return UInt32(bytes[offset]) | UInt32(bytes[offset + 1]) << 8 | UInt32(bytes[offset + 2]) << 16 | UInt32(bytes[offset + 3]) << 24
+        return UInt32(littleEndian(bytes, offset, count: 4))
     }
 }
 
@@ -271,17 +267,15 @@ private nonisolated enum BIFFSheet {
     }
 
     private static func double(_ bytes: [UInt8], _ offset: Int) -> Double {
-        var bits: UInt64 = 0
-        for index in 0..<8 { bits |= UInt64(bytes[offset + index]) << (8 * UInt64(index)) }
-        return Double(bitPattern: bits)
+        Double(bitPattern: littleEndian(bytes, offset, count: 8))
     }
 
     private static func u16(_ bytes: [UInt8], _ offset: Int) -> Int {
-        Int(bytes[offset]) | Int(bytes[offset + 1]) << 8
+        Int(littleEndian(bytes, offset, count: 2))
     }
 
     private static func u32(_ bytes: [UInt8], _ offset: Int) -> UInt32 {
-        UInt32(bytes[offset]) | UInt32(bytes[offset + 1]) << 8 | UInt32(bytes[offset + 2]) << 16 | UInt32(bytes[offset + 3]) << 24
+        UInt32(littleEndian(bytes, offset, count: 4))
     }
 }
 
@@ -322,7 +316,8 @@ private nonisolated struct SegmentReader {
 
     mutating func u32() -> UInt32? {
         guard let low = u16(), let high = u16() else { return nil }
-        return UInt32(low) | UInt32(high) << 16
+        let wide = UInt32(high) << 16
+        return wide | UInt32(low)
     }
 
     /// XLUnicodeRichExtendedString (with `lengthBytes` 2): character count, flags,
@@ -347,7 +342,8 @@ private nonisolated struct SegmentReader {
             }
             if wide {
                 guard let low = rawByte(), let high = rawByte() else { return nil }
-                units.append(UInt16(low) | UInt16(high) << 8)
+                let unit = UInt16(high) << 8
+                units.append(unit | UInt16(low))
             } else {
                 guard let unit = rawByte() else { return nil }
                 units.append(UInt16(unit))
@@ -363,4 +359,13 @@ private nonisolated struct SegmentReader {
         defer { position += 1 }
         return segments[segment][position]
     }
+}
+
+/// `count` bytes from `offset`, least significant first. Callers check the bounds.
+private nonisolated func littleEndian(_ bytes: [UInt8], _ offset: Int, count: Int) -> UInt64 {
+    var value: UInt64 = 0
+    for index in stride(from: count - 1, through: 0, by: -1) {
+        value = value << 8 | UInt64(bytes[offset + index])
+    }
+    return value
 }

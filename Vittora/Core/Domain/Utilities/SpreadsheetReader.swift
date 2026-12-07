@@ -159,13 +159,22 @@ private nonisolated enum ZipReader {
     }
 
     nonisolated private static func u16(_ bytes: [UInt8], _ offset: Int) -> Int? {
-        guard offset >= 0, offset + 2 <= bytes.count else { return nil }
-        return Int(bytes[offset]) | Int(bytes[offset + 1]) << 8
+        unsigned(bytes, offset, count: 2)
     }
 
     nonisolated private static func u32(_ bytes: [UInt8], _ offset: Int) -> Int? {
-        guard offset >= 0, offset + 4 <= bytes.count else { return nil }
-        return Int(bytes[offset]) | Int(bytes[offset + 1]) << 8 | Int(bytes[offset + 2]) << 16 | Int(bytes[offset + 3]) << 24
+        unsigned(bytes, offset, count: 4)
+    }
+
+    /// Little-endian, least significant byte first. A loop: Xcode 26's type checker
+    /// gives up on the four-term shift-and-or expression.
+    nonisolated private static func unsigned(_ bytes: [UInt8], _ offset: Int, count: Int) -> Int? {
+        guard offset >= 0, offset + count <= bytes.count else { return nil }
+        var value = 0
+        for index in stride(from: count - 1, through: 0, by: -1) {
+            value = value << 8 | Int(bytes[offset + index])
+        }
+        return value
     }
 }
 
