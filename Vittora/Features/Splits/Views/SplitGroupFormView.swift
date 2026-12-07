@@ -112,7 +112,9 @@ struct SplitGroupFormView: View {
                             .font(.headline)
                             .foregroundStyle(.primary)
                     } footer: {
+                        // The system footer grey only nearly passes the contrast audit.
                         Text(String(localized: "Balances are worked out in this currency. Expenses paid in another currency are converted at the rate you enter with each one."))
+                            .foregroundStyle(VColors.textSecondary)
                     }
                     .headerProminence(.increased)
 
