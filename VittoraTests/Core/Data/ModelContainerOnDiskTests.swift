@@ -688,4 +688,73 @@ struct ModelContainerOnDiskTests {
         #expect(migrated.transferDirection == nil)
         #expect(migrated.categorySuggestion == nil)
     }
+
+    /// V9→V10 (multi-currency splits). A populated V9 store keeps every split row, and
+    /// the new columns read as nil: groups stay in the main currency and expenses stay
+    /// unconverted, exactly as they behaved before. Then a converted expense round-trips.
+    @Test("on-disk V9 store migrates to V10 leaving split rows in their old currency")
+    func onDiskStoreMigratesV9ToV10() throws {
+        let dir = URL(fileURLWithPath: NSTemporaryDirectory())
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let storeURL = dir.appendingPathComponent("vittora-v9-to-v10.store")
+
+        let groupID = UUID()
+        let expenseID = UUID()
+        let alice = UUID()
+        let bob = UUID()
+        let amount = Decimal(string: "84.50") ?? 0
+
+        // Phase 1: a populated store at V9, opened WITHOUT the migration plan.
+        do {
+            let schema = Schema(VittoraSchemaV9.models)
+            let config = ModelConfiguration(schema: schema, url: storeURL, cloudKitDatabase: .none)
+            let container = try ModelContainer(for: schema, configurations: [config])
+            let context = ModelContext(container)
+            context.insert(VittoraSchemaV9.SDSplitGroup(id: groupID, name: "Lisbon", memberIDs: [alice, bob]))
+            context.insert(VittoraSchemaV9.SDGroupExpense(
+                id: expenseID, groupID: groupID, paidByMemberID: alice, amount: amount, title: "Dinner",
+                shares: [SplitShare(memberID: alice, amount: Decimal(string: "42.25") ?? 0),
+                         SplitShare(memberID: bob, amount: Decimal(string: "42.25") ?? 0)]
+            ))
+            try context.save()
+        }
+
+        // Phase 2: reopen at V10 — the lightweight V9→V10 stage runs on open.
+        let schema = Schema(VittoraSchemaV10.models)
+        let config = ModelConfiguration(schema: schema, url: storeURL, cloudKitDatabase: .none)
+        let container = try ModelContainer(
+            for: schema,
+            migrationPlan: VittoraMigrationPlan.self,
+            configurations: [config]
+        )
+        let context = ModelContext(container)
+        let group = try #require(try context.fetch(FetchDescriptor<SDSplitGroup>()).first { $0.id == groupID })
+        #expect(group.name == "Lisbon")
+        #expect(group.memberIDs == [alice, bob])
+        #expect(group.currencyCode == nil)
+        let expense = try #require(try context.fetch(FetchDescriptor<SDGroupExpense>()).first { $0.id == expenseID })
+        #expect(expense.amount == amount)
+        #expect(expense.shares.map(\.amount) == [Decimal(string: "42.25") ?? 0, Decimal(string: "42.25") ?? 0])
+        #expect(expense.currencyCode == nil)
+        #expect(expense.exchangeRate == nil)
+
+        // Phase 3: a converted expense survives a reopen.
+        let convertedID = UUID()
+        let converted = SDGroupExpense(id: convertedID, groupID: groupID, paidByMemberID: bob, amount: 3_000, title: "Taxi")
+        converted.currencyCode = "JPY"
+        converted.exchangeRate = Decimal(string: "0.0062") ?? 0
+        context.insert(converted)
+        group.currencyCode = "EUR"
+        try context.save()
+
+        let reopened = ModelContext(try ModelContainer(
+            for: schema, migrationPlan: VittoraMigrationPlan.self, configurations: [config]
+        ))
+        let reloaded = try #require(try reopened.fetch(FetchDescriptor<SDGroupExpense>()).first { $0.id == convertedID })
+        #expect(reloaded.currencyCode == "JPY")
+        #expect(reloaded.exchangeRate == Decimal(string: "0.0062"))
+        #expect(try reopened.fetch(FetchDescriptor<SDSplitGroup>()).first?.currencyCode == "EUR")
+    }
 }

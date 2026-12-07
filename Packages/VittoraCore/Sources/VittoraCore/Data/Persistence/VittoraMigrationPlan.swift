@@ -17,9 +17,13 @@ private enum VittoraSchemaModels {
         SDPayee.self,
         SDRecurringRule.self,
         SDDocument.self,
-        SDSplitGroup.self,
-        SDGroupExpense.self,
         SDTaxProfile.self,
+    ]
+
+    /// Frozen split shapes shared by V1–V9. Both models gain currency columns in V10.
+    static let preV10Splits: [any PersistentModel.Type] = [
+        VittoraSchemaV9.SDSplitGroup.self,
+        VittoraSchemaV9.SDGroupExpense.self,
     ]
 
     /// Frozen shapes shared by V1–V6. Both models change in V7.
@@ -38,6 +42,7 @@ public enum VittoraSchemaV1: VersionedSchema {
             VittoraSchemaV1.SDAccount.self,
             VittoraSchemaV1.SDDebt.self,
         ] + VittoraSchemaModels.sharedBaseline + VittoraSchemaModels.preV7CategoryAndGoal
+            + VittoraSchemaModels.preV10Splits
     }
 }
 
@@ -54,6 +59,7 @@ public enum VittoraSchemaV2: VersionedSchema {
             VittoraSchemaV1.SDAccount.self,
             VittoraSchemaV1.SDDebt.self,
         ] + VittoraSchemaModels.sharedBaseline + VittoraSchemaModels.preV7CategoryAndGoal
+            + VittoraSchemaModels.preV10Splits
     }
 }
 
@@ -72,6 +78,7 @@ public enum VittoraSchemaV3: VersionedSchema {
             VittoraSchemaV1.SDAccount.self,
             VittoraSchemaV1.SDDebt.self,
         ] + VittoraSchemaModels.sharedBaseline + VittoraSchemaModels.preV7CategoryAndGoal
+            + VittoraSchemaModels.preV10Splits
     }
 }
 
@@ -93,6 +100,7 @@ public enum VittoraSchemaV4: VersionedSchema {
             VittoraSchemaV4.SDAccount.self,
             VittoraSchemaV1.SDDebt.self,
         ] + VittoraSchemaModels.sharedBaseline + VittoraSchemaModels.preV7CategoryAndGoal
+            + VittoraSchemaModels.preV10Splits
     }
 }
 
@@ -110,6 +118,7 @@ public enum VittoraSchemaV5: VersionedSchema {
             VittoraSchemaV4.SDAccount.self,
             SDDebt.self,
         ] + VittoraSchemaModels.sharedBaseline + VittoraSchemaModels.preV7CategoryAndGoal
+            + VittoraSchemaModels.preV10Splits
     }
 }
 
@@ -126,6 +135,7 @@ public enum VittoraSchemaV6: VersionedSchema {
             SDAccount.self,
             SDDebt.self,
         ] + VittoraSchemaModels.sharedBaseline + VittoraSchemaModels.preV7CategoryAndGoal
+            + VittoraSchemaModels.preV10Splits
     }
 }
 
@@ -141,7 +151,7 @@ public enum VittoraSchemaV7: VersionedSchema {
             SDDebt.self,
             SDCategory.self,
             SDSavingsGoal.self,
-        ] + VittoraSchemaModels.sharedBaseline
+        ] + VittoraSchemaModels.sharedBaseline + VittoraSchemaModels.preV10Splits
     }
 }
 
@@ -162,18 +172,41 @@ public enum VittoraSchemaV8: VersionedSchema {
             SDDebt.self,
             SDCategory.self,
             SDSavingsGoal.self,
-        ] + VittoraSchemaModels.sharedBaseline
+        ] + VittoraSchemaModels.sharedBaseline + VittoraSchemaModels.preV10Splits
     }
 }
 
 public enum VittoraSchemaV9: VersionedSchema {
     public static let versionIdentifier = Schema.Version(9, 0, 0)
 
-    /// Current version. Adds `SDInvestment` and changes nothing else, so V8 may keep
-    /// aliasing the live classes — a new entity does not alter the shape of an existing
-    /// one, which is the only thing the frozen-snapshot rule above guards against.
+    /// Adds `SDInvestment` and changes nothing else, so V8 may keep aliasing the live
+    /// classes — a new entity does not alter the shape of an existing one, which is the
+    /// only thing the frozen-snapshot rule above guards against.
     public static var models: [any PersistentModel.Type] {
         VittoraSchemaV8.models + [SDInvestment.self]
+    }
+}
+
+/// Schema V10 (M2.1.8, multi-currency splits): adds optional `SDSplitGroup.currencyCode`
+/// and `SDGroupExpense.currencyCode` / `exchangeRate`. Purely additive (new optional
+/// columns, no default required), so the V9→V10 step is a CloudKit-safe lightweight
+/// migration. Pre-V10 rows keep nil, which reads as "the app's main currency" for a
+/// group and "the group's currency" for an expense — exactly how they behaved before.
+public enum VittoraSchemaV10: VersionedSchema {
+    public static let versionIdentifier = Schema.Version(10, 0, 0)
+
+    /// Current version — the only one that references the live split models.
+    public static var models: [any PersistentModel.Type] {
+        [
+            SDTransaction.self,
+            SDAccount.self,
+            SDDebt.self,
+            SDCategory.self,
+            SDSavingsGoal.self,
+            SDSplitGroup.self,
+            SDGroupExpense.self,
+            SDInvestment.self,
+        ] + VittoraSchemaModels.sharedBaseline
     }
 }
 
@@ -189,6 +222,7 @@ public enum VittoraMigrationPlan: SchemaMigrationPlan {
             VittoraSchemaV7.self,
             VittoraSchemaV8.self,
             VittoraSchemaV9.self,
+            VittoraSchemaV10.self,
         ]
     }
 
@@ -238,6 +272,10 @@ public enum VittoraMigrationPlan: SchemaMigrationPlan {
             .lightweight(
                 fromVersion: VittoraSchemaV8.self,
                 toVersion: VittoraSchemaV9.self
+            ),
+            .lightweight(
+                fromVersion: VittoraSchemaV9.self,
+                toVersion: VittoraSchemaV10.self
             ),
         ]
     }

@@ -36582,6 +36582,182 @@
           }
         }
       }
+    },
+    "%@, %@ in the group's currency" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ en la moneda del grupo"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, समूह की मुद्रा में %2$@"
+          }
+        }
+      }
+    },
+    "1 %@ in %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 %1$@ en %2$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 %1$@ = कितने %2$@"
+          }
+        }
+      }
+    },
+    "Balances are worked out in this currency. Expenses paid in another currency are converted at the rate you enter with each one." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los saldos se calculan en esta moneda. Los gastos pagados en otra moneda se convierten al tipo que introduzcas en cada uno."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शेष राशि इसी मुद्रा में निकाली जाती है। किसी दूसरी मुद्रा में चुकाए गए खर्च हर खर्च के साथ दर्ज की गई दर पर बदले जाते हैं।"
+          }
+        }
+      }
+    },
+    "Counts as %@ in the group's balances." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuenta como %@ en los saldos del grupo."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "समूह की शेष राशि में %@ के रूप में गिना जाएगा।"
+          }
+        }
+      }
+    },
+    "Enter the rate to convert this expense into %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduce el tipo para convertir este gasto a %@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस खर्च को %@ में बदलने के लिए दर दर्ज करें।"
+          }
+        }
+      }
+    },
+    "Exchange rate" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tipo de cambio"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "विनिमय दर"
+          }
+        }
+      }
+    },
+    "Exchange rate must be greater than zero." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El tipo de cambio debe ser mayor que cero."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "विनिमय दर शून्य से अधिक होनी चाहिए।"
+          }
+        }
+      }
+    },
+    "How many %@ one %@ is worth" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuántos %1$@ vale un %2$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक %2$@ कितने %1$@ के बराबर है"
+          }
+        }
+      }
+    },
+    "Paid in" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pagado en"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "भुगतान की मुद्रा"
+          }
+        }
+      }
+    },
+    "Settle in" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liquidar en"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "निपटान की मुद्रा"
+          }
+        }
+      }
+    },
+    "≈ %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≈ %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≈ %@"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

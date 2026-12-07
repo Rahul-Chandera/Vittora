@@ -5,16 +5,21 @@ struct AddGroupExpenseView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.dependencies) private var dependencies
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.currencyCode) private var currencyCode
-    @Environment(\.currencySymbol) private var currencySymbol
     @State private var vm: AddGroupExpenseViewModel
 
     let onSaved: () -> Void
 
-    init(group: SplitGroup, memberNames: [UUID: String], splitGroupRepository: any SplitGroupRepository, onSaved: @escaping () -> Void) {
+    init(
+        group: SplitGroup,
+        memberNames: [UUID: String],
+        groupCurrencyCode: String,
+        splitGroupRepository: any SplitGroupRepository,
+        onSaved: @escaping () -> Void
+    ) {
         _vm = State(initialValue: AddGroupExpenseViewModel(
             group: group,
             memberNames: memberNames,
+            groupCurrencyCode: groupCurrencyCode,
             addExpenseUseCase: AddGroupExpenseUseCase(splitGroupRepository: splitGroupRepository)
         ))
         self.onSaved = onSaved
@@ -38,8 +43,38 @@ struct AddGroupExpenseView: View {
                                 .textContentType(nil)
                                 #endif
                                 .accessibilityLabel(String(localized: "Expense amount"))
-                                .accessibilityHint(String(localized: "Amount in \(currencyCode)"))
+                                .accessibilityHint(String(localized: "Amount in \(vm.expenseCurrencyCode)"))
                                 .onChange(of: vm.amountString) { _, _ in vm.recalculate() }
+                        }
+
+                        SplitCurrencyPicker(title: String(localized: "Paid in"), selection: Bindable(vm).expenseCurrencyCode)
+                            .onChange(of: vm.expenseCurrencyCode) { _, _ in vm.recalculate() }
+
+                        if vm.isForeignCurrency {
+                            LabeledContent(String(localized: "1 \(vm.expenseCurrencyCode) in \(vm.groupCurrencyCode)")) {
+                                TextField(
+                                    "",
+                                    text: Bindable(vm).rateString,
+                                    prompt: Text(String(localized: "Rate")).foregroundStyle(VColors.placeholderText)
+                                )
+                                .vFormField(inline: true)
+                                #if os(iOS)
+                                .keyboardType(.decimalPad)
+                                .textContentType(nil)
+                                #endif
+                                .multilineTextAlignment(.trailing)
+                                .accessibilityLabel(String(localized: "Exchange rate"))
+                                .accessibilityHint(String(localized: "How many \(vm.groupCurrencyCode) one \(vm.expenseCurrencyCode) is worth"))
+                            }
+                            if let converted = vm.convertedAmount {
+                                Text(String(localized: "Counts as \(converted.formatted(.currency(code: vm.groupCurrencyCode))) in the group's balances."))
+                                    .font(VTypography.caption1)
+                                    .foregroundStyle(VColors.textSecondary)
+                            } else {
+                                Text(String(localized: "Enter the rate to convert this expense into \(vm.groupCurrencyCode)."))
+                                    .font(VTypography.caption1)
+                                    .foregroundStyle(VColors.textSecondary)
+                            }
                         }
 
                         DatePicker(String(localized: "Date"), selection: Bindable(vm).date, displayedComponents: [.date])
@@ -84,6 +119,9 @@ struct AddGroupExpenseView: View {
                                 onValueChanged: { vm.recalculate() }
                             )
                         }
+                        // Splits are entered in the currency the expense was paid in.
+                        .environment(\.currencyCode, vm.expenseCurrencyCode)
+                        .environment(\.currencySymbol, String.currencySymbol(for: vm.expenseCurrencyCode))
                     } header: {
                         sectionHeader(String(localized: "Splits"))
                     } footer: {
@@ -91,7 +129,7 @@ struct AddGroupExpenseView: View {
                             let total = vm.allocations.reduce(Decimal(0)) { $0 + $1.calculatedAmount }
                             let diff = abs(total - vm.amount)
                             if diff > 0.005 && vm.amount > 0 {
-                                Text(String(localized: "Remaining: \((vm.amount - total).formatted(.currency(code: currencyCode)))"))
+                                Text(String(localized: "Remaining: \((vm.amount - total).formatted(.currency(code: vm.expenseCurrencyCode)))"))
                                     .foregroundStyle(VColors.expense)
                             }
                         }

@@ -5,9 +5,11 @@ struct SplitGroupFormView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.dependencies) private var dependencies
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.currencyCode) private var mainCurrencyCode
 
     @State private var groupName = ""
     @State private var selectedMemberIDs: Set<UUID> = []
+    @State private var currencyCode: String?
     @State private var allPayees: [PayeeEntity] = []
     @State private var isSaving = false
     @State private var error: String?
@@ -90,6 +92,30 @@ struct SplitGroupFormView: View {
                     }
                     .headerProminence(.increased)
 
+                    Section {
+                        if existingGroup == nil {
+                            SplitCurrencyPicker(
+                                title: String(localized: "Settle in"),
+                                selection: Binding(
+                                    get: { currencyCode ?? mainCurrencyCode },
+                                    set: { currencyCode = $0 }
+                                )
+                            )
+                        } else {
+                            LabeledContent(
+                                String(localized: "Settle in"),
+                                value: SplitCurrencyPicker.displayName(existingGroup?.currencyCode ?? mainCurrencyCode)
+                            )
+                        }
+                    } header: {
+                        VFormSectionHeader(String(localized: "Currency"))
+                            .font(.headline)
+                            .foregroundStyle(.primary)
+                    } footer: {
+                        Text(String(localized: "Balances are worked out in this currency. Expenses paid in another currency are converted at the rate you enter with each one."))
+                    }
+                    .headerProminence(.increased)
+
                     if let error {
                         Section {
                             VInlineErrorText(error)
@@ -156,7 +182,11 @@ struct SplitGroupFormView: View {
                     memberIDs: Array(selectedMemberIDs)
                 )
             } else {
-                _ = try await useCase.execute(name: groupName, memberIDs: Array(selectedMemberIDs))
+                _ = try await useCase.execute(
+                    name: groupName,
+                    memberIDs: Array(selectedMemberIDs),
+                    currencyCode: currencyCode ?? mainCurrencyCode
+                )
             }
             appState.notifyChanged(.splits)
             onSaved()

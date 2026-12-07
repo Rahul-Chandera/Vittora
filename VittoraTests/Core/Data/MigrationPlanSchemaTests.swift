@@ -75,6 +75,27 @@ struct MigrationPlanSchemaTests {
             "SDInvestment.createdAt",
             "SDInvestment.updatedAt",
         ])
+        #expect(added(VittoraSchemaV9.self, VittoraSchemaV10.self) == [
+            "SDSplitGroup.currencyCode",
+            "SDGroupExpense.currencyCode",
+            "SDGroupExpense.exchangeRate",
+        ])
+    }
+
+    /// The V10 columns read as nil on every pre-V10 row, which is what keeps old groups
+    /// in the main currency and old expenses unconverted.
+    @Test("the V10 split currency columns are optional")
+    func splitCurrencyColumnsAreOptional() throws {
+        let entities = Schema(VittoraSchemaV10.models).entities
+        for (entityName, attributeName) in [
+            ("SDSplitGroup", "currencyCode"),
+            ("SDGroupExpense", "currencyCode"),
+            ("SDGroupExpense", "exchangeRate"),
+        ] {
+            let entity = try #require(entities.first { $0.name == entityName })
+            let attribute = try #require(entity.attributes.first { $0.name == attributeName })
+            #expect(attribute.isOptional, "\(entityName).\(attributeName) must be optional")
+        }
     }
 
     /// Adding an entity must leave every existing entity untouched, or the stage is not
@@ -99,7 +120,7 @@ struct MigrationPlanSchemaTests {
     /// carry a default.
     @Test("every attribute in the current schema is CloudKit-safe")
     func currentSchemaIsCloudKitSafe() {
-        for entity in Schema(VittoraSchemaV9.models).entities {
+        for entity in Schema(VittoraSchemaV10.models).entities {
             for attribute in entity.attributes {
                 #expect(
                     attribute.isOptional || attribute.defaultValue != nil,

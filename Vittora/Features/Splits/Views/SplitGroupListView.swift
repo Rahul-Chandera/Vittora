@@ -132,6 +132,8 @@ private struct GroupRowView: View {
 
     let summary: SplitGroupSummary
 
+    private var groupCurrency: String { summary.group.currencyCode ?? currencyCode }
+
     var body: some View {
         VCard {
             let layout = dynamicTypeSize.isAccessibilitySize
@@ -182,7 +184,7 @@ private struct GroupRowView: View {
                 }
 
                 VStack(alignment: .trailing, spacing: 4) {
-                    VAmountText(expense: summary.totalExpenses, size: .body)
+                    VAmountText(expense: summary.totalExpenses, currencyCode: groupCurrency, size: .body)
 
                     Text(String(localized: "total"))
                         .font(VTypography.caption2)
@@ -201,7 +203,7 @@ private struct GroupRowView: View {
         .accessibilityLabel(summary.group.name)
         .accessibilityValue(
             String(
-                localized: "\(summary.group.memberIDs.count) members, \(summary.outstandingCount) outstanding, \(summary.totalExpenses.formatted(.currency(code: currencyCode))) total"
+                localized: "\(summary.group.memberIDs.count) members, \(summary.outstandingCount) outstanding, \(summary.totalExpenses.formatted(.currency(code: groupCurrency))) total"
             )
         )
         .accessibilityHint(String(localized: "Opens split group details"))

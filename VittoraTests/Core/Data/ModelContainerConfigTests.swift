@@ -35,10 +35,10 @@ struct ModelContainerConfigTests {
         #expect(doc.transactionID == nil)
     }
 
-    @Test("migration plan declares V1–V8")
+    @Test("migration plan declares V1–V10")
     func migrationPlanShape() {
-        #expect(VittoraMigrationPlan.schemas.count == 9)
-        #expect(VittoraMigrationPlan.stages.count == 8)
+        #expect(VittoraMigrationPlan.schemas.count == 10)
+        #expect(VittoraMigrationPlan.stages.count == 9)
         #expect(VittoraSchemaV1.versionIdentifier == Schema.Version(1, 0, 0))
         #expect(VittoraSchemaV2.versionIdentifier == Schema.Version(2, 0, 0))
         #expect(VittoraSchemaV3.versionIdentifier == Schema.Version(3, 0, 0))
@@ -48,6 +48,18 @@ struct ModelContainerConfigTests {
         #expect(VittoraSchemaV7.versionIdentifier == Schema.Version(7, 0, 0))
         #expect(VittoraSchemaV8.versionIdentifier == Schema.Version(8, 0, 0))
         #expect(VittoraSchemaV9.versionIdentifier == Schema.Version(9, 0, 0))
+        #expect(VittoraSchemaV10.versionIdentifier == Schema.Version(10, 0, 0))
+    }
+
+    @Test("only V10 references the live split models")
+    func splitSnapshotsAreFrozenBeforeV10() {
+        #expect(VittoraSchemaV10.models.contains(where: { $0 == SDSplitGroup.self }))
+        #expect(VittoraSchemaV10.models.contains(where: { $0 == SDGroupExpense.self }))
+        for schema in VittoraMigrationPlan.schemas.dropLast() {
+            #expect(!schema.models.contains(where: { $0 == SDSplitGroup.self }), "\(schema) must use the frozen SDSplitGroup")
+            #expect(!schema.models.contains(where: { $0 == SDGroupExpense.self }), "\(schema) must use the frozen SDGroupExpense")
+            #expect(schema.models.contains(where: { $0 == VittoraSchemaV9.SDSplitGroup.self }))
+        }
     }
 
     @Test("schema snapshots differ between V1, V2, V3, V7, and V8")

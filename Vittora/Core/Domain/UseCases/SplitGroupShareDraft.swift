@@ -91,7 +91,10 @@ enum SplitGroupShareDraft {
 
         let lines = expenses.prefix(10).map { expense in
             let payer = memberNames[expense.paidByMemberID] ?? String(localized: "Unknown")
-            let amount = expense.amount.formatted(.currency(code: currencyCode))
+            var amount = expense.amount.formatted(.currency(code: expense.currencyCode ?? currencyCode))
+            if expense.isConverted {
+                amount += " ≈ " + expense.amountInGroupCurrency.formatted(.currency(code: currencyCode))
+            }
             let date = expense.date.formatted(date: .abbreviated, time: .omitted)
             return String(localized: "• \(expense.title) — \(amount) (\(payer), \(date))")
         }
