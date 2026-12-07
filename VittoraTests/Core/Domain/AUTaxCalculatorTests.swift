@@ -203,7 +203,7 @@ struct AUTaxCalculatorTests {
         var p = profile(income: 50_000)
         p.financialYear = "2031-32"
         let estimate = calculator.calculate(profile: p)
-        #expect(estimate.ruleSetID == "AU_TY2026_27")
+        #expect(estimate.ruleSetID == "AU_TY2027_28")
         #expect(estimate.warnings.contains { $0.contains("not held") })
     }
 

@@ -80,7 +80,9 @@ in `VittoraTests/Features/Tax/TaxReviewRegressionTests.swift`.
 
 ## Australia Coverage (current)
 
-- Tax years 2025-26 and 2026-27 (15% rate from 1 July 2026)
+- Tax years 2025-26, 2026-27 (15% rate from 1 July 2026) and 2027-28 (14% from
+  1 July 2027; its indexed Medicare/MLS/cap figures are not published yet, so
+  2026-27's are carried forward with a warning)
 - Medicare levy: lesser of 2% and 10% above $28,011 (2025-26 on)
 - Medicare levy surcharge tiers by year; tier chosen on income for MLS
   purposes (taxable income + reportable super), charged on taxable income

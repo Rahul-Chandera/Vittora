@@ -36582,6 +36582,22 @@
           }
         }
       }
+    },
+    "The tax rates for this year are final, but its Medicare levy thresholds, surcharge tiers and concessional super cap aren't published yet. Last year's are used until they are." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las tasas de impuesto de este año son definitivas, pero aún no se han publicado sus umbrales del Medicare levy, los tramos del recargo ni el límite de aportaciones concesionales a la jubilación. Se usan los del año anterior hasta que se publiquen."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस वर्ष की टैक्स दरें अंतिम हैं, लेकिन इसकी Medicare levy सीमाएँ, सरचार्ज स्तर और concessional super कैप अभी प्रकाशित नहीं हुए हैं। उनके प्रकाशित होने तक पिछले वर्ष के आँकड़े इस्तेमाल किए जाते हैं।"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"
