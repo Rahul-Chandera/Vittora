@@ -2,7 +2,12 @@ import Foundation
 
 /// Minimal RFC-style CSV parser for bank export files (K5).
 enum CSVParser {
+    /// Comma-separated, or tab-separated when the first line has more tabs than commas
+    /// (some banks' "Excel" download is tab-separated text).
     nonisolated static func parse(_ text: String) -> [[String]] {
+        let firstLine = text.prefix { $0 != "\n" && $0 != "\r" }
+        let delimiter: Character = firstLine.filter { $0 == "\t" }.count > firstLine.filter { $0 == "," }.count ? "\t" : ","
+
         var rows: [[String]] = []
         var currentRow: [String] = []
         var currentField = ""
@@ -40,7 +45,7 @@ enum CSVParser {
                 }
             } else if character == "\"" {
                 inQuotes = true
-            } else if character == "," {
+            } else if character == delimiter {
                 appendField()
             } else if character == "\r" {
                 appendRowIfNeeded()
