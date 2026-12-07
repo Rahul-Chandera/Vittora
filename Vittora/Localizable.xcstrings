@@ -36599,18 +36599,18 @@
         }
       }
     },
-    "This is an older Excel file (.xls) that Vittora can't read. Open it in Numbers or Excel and save it as .xlsx or CSV, or download the statement as a PDF." : {
+    "Vittora couldn't read this older Excel file (.xls). If it has a password, or it's from Excel 95 or earlier, open it in Numbers or Excel and save it as .xlsx or CSV, or download the statement as a PDF." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este es un archivo de Excel antiguo (.xls) que Vittora no puede leer. Ábrelo en Numbers o Excel y guárdalo como .xlsx o CSV, o descarga el estado de cuenta en PDF."
+            "value" : "Vittora no pudo leer este archivo de Excel antiguo (.xls). Si tiene contraseña o es de Excel 95 o anterior, ábrelo en Numbers o Excel y guárdalo como .xlsx o CSV, o descarga el estado de cuenta en PDF."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "यह पुरानी Excel फ़ाइल (.xls) है, जिसे Vittora नहीं पढ़ सकता। इसे Numbers या Excel में खोलकर .xlsx या CSV के रूप में सेव करें, या स्टेटमेंट PDF में डाउनलोड करें।"
+            "value" : "Vittora यह पुरानी Excel फ़ाइल (.xls) नहीं पढ़ सका। अगर इस पर पासवर्ड है या यह Excel 95 या उससे पहले की है, तो इसे Numbers या Excel में खोलकर .xlsx या CSV के रूप में सेव करें, या स्टेटमेंट PDF में डाउनलोड करें।"
           }
         }
       }

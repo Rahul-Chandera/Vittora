@@ -3,7 +3,8 @@ import Foundation
 
 /// Reads the spreadsheets banks hand out as "Excel" statement downloads into the same
 /// rows of cell text the CSV import reads: real `.xlsx` workbooks (a zip of XML), and the
-/// `.xls` files that are really an HTML table. A true Excel 97 binary `.xls` is not read.
+/// `.xls` files that are really an HTML table. Excel 97 binary `.xls` files are read by
+/// `LegacyExcelReader`.
 enum SpreadsheetReader {
 
     nonisolated static func isXLSX(_ data: Data) -> Bool {

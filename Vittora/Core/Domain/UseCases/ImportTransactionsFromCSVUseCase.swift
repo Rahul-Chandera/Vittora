@@ -32,7 +32,7 @@ enum CSVImportError: LocalizedError, Sendable {
         case .missingAccount:
             String(localized: "Choose an account before importing.")
         case .legacyExcel:
-            String(localized: "This is an older Excel file (.xls) that Vittora can't read. Open it in Numbers or Excel and save it as .xlsx or CSV, or download the statement as a PDF.")
+            String(localized: "Vittora couldn't read this older Excel file (.xls). If it has a password, or it's from Excel 95 or earlier, open it in Numbers or Excel and save it as .xlsx or CSV, or download the statement as a PDF.")
         case .passwordRequired:
             String(localized: "This PDF is password protected. Enter its password to read it.")
         case .wrongPassword:
@@ -205,10 +205,14 @@ struct ImportTransactionsFromCSVUseCase: Sendable {
         return text
     }
 
-    /// CSV text, or a bank's "Excel" download: an .xlsx workbook, or an HTML table saved
-    /// as .xls. The file's bytes decide, not its name.
+    /// CSV text, or a bank's "Excel" download: an .xlsx workbook, an Excel 97 .xls, or an
+    /// HTML table saved as .xls. The file's bytes decide, not its name.
     nonisolated private func parseGrid(from csvData: Data) throws -> [[String]] {
-        if SpreadsheetReader.isLegacyExcel(csvData) { throw CSVImportError.legacyExcel }
+        if SpreadsheetReader.isLegacyExcel(csvData) {
+            guard let rows = LegacyExcelReader.rows(from: csvData) else { throw CSVImportError.legacyExcel }
+            guard !rows.isEmpty else { throw CSVImportError.emptyFile }
+            return rows
+        }
         if SpreadsheetReader.isXLSX(csvData) {
             guard let rows = SpreadsheetReader.xlsxRows(from: csvData) else { throw CSVImportError.unsupportedFormat }
             guard !rows.isEmpty else { throw CSVImportError.emptyFile }

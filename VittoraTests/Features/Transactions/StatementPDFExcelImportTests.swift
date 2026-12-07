@@ -246,8 +246,22 @@ struct StatementPDFExcelImportTests {
         #expect(preview.rows[0].payeeName == "SALARY ACME, OCT")
     }
 
-    @Test("An Excel 97 binary .xls is refused with a way forward")
-    func legacyXLS() {
+    @Test("An Excel 97 .xls statement reads: shared strings split across records, RK, MULRK, formula text", arguments: [false, true])
+    func legacyXLS(smallStreamInMiniStream: Bool) throws {
+        let xls = BIFFFixture.statementWorkbook(useMiniStream: smallStreamInMiniStream)
+        let preview = try makeUseCase().preview(csvData: xls, profile: .bankStatement, locale: indiaLocale)
+
+        #expect(preview.invalidRowCount == 0)
+        #expect(preview.rows.count == 2)
+        #expect(preview.rows.map { ymd($0.date) } == ["2026-04-01", "2026-04-02"])
+        #expect(preview.rows.map(\.type) == [.expense, .income])
+        #expect(preview.rows.map(\.amount) == [250, 150_000])
+        #expect(preview.rows.map(\.payeeName) == ["SWIGGY", "ACME CORP"])
+        #expect(preview.rows[0].note == "UPI-SWIGGY-SWIGGY@AXISBANK-UTIB0000100-629812345678-PAYMENT")
+    }
+
+    @Test("An .xls that can't be read is refused with a way forward")
+    func unreadableXLS() {
         let ole = Data([0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1] + Array(repeating: 0, count: 504))
         #expect(throws: CSVImportError.legacyExcel) {
             try makeUseCase().preview(csvData: ole, profile: .bankStatement, locale: indiaLocale)
@@ -325,4 +339,128 @@ private enum ZipFixture {
         return Data(output.prefix(count))
     }
 
+}
+
+/// Builds an Excel 97 workbook: BIFF8 records inside an OLE compound file.
+private enum BIFFFixture {
+    static func statementWorkbook(useMiniStream: Bool) -> Data {
+        let narration = "UPI-SWIGGY-SWIGGY@AXISBANK-UTIB0000100-629812345678-PAYMENT"
+        let splitAt = 20
+        let headers = ["Date", "Narration", "Withdrawal Amt.", "Deposit Amt.", "Closing Balance"]
+
+        // SST: "HDFC BANK Ltd.", the narration (its characters split into a CONTINUE
+        // record, which restates the width), a 16-bit string, then the headers.
+        var sst = u32(8) + u32(8) + string8("HDFC BANK Ltd.")
+        sst += u16(narration.utf8.count) + [0x00] + Array(narration.utf8.prefix(splitAt))
+        var continuation: [UInt8] = [0x00] + Array(narration.utf8.dropFirst(splitAt))
+        continuation += string16("धन")
+        for header in headers { continuation += string8(header) }
+
+        var stream = record(0x0809, u16(0x0600) + u16(0x0005) + Array(repeating: 0, count: 12))
+        stream += record(0x00FC, sst) + record(0x003C, continuation)
+        stream += record(0x000A, [])
+        // A chart sheet first, which is skipped.
+        stream += record(0x0809, u16(0x0600) + u16(0x0020) + Array(repeating: 0, count: 12))
+        stream += record(0x000A, [])
+        stream += record(0x0809, u16(0x0600) + u16(0x0010) + Array(repeating: 0, count: 12))
+        stream += labelSST(row: 0, column: 0, index: 0)
+        for column in 0..<5 { stream += labelSST(row: 2, column: column, index: 3 + column) }
+        // Row 3: day-count date, the split narration, an integer RK withdrawal, a NUMBER balance.
+        stream += record(0x0203, cell(3, 0) + double(46113))
+        stream += labelSST(row: 3, column: 1, index: 1)
+        stream += record(0x027E, cell(3, 2) + u32(250 << 2 | 0x02))
+        stream += record(0x0203, cell(3, 4) + double(9750.5))
+        // Row 4: a formula whose cached result is text, a 16-bit LABEL, and MULRK for
+        // withdrawal 0, deposit 150000.00 and balance 159750.50 (both as cents ×100).
+        stream += record(0x0006, cell(4, 0) + [0x00, 0, 0, 0, 0, 0, 0xFF, 0xFF] + Array(repeating: 0, count: 6))
+        stream += record(0x0207, u16(8) + [0x00] + Array("02/04/26".utf8))
+        stream += record(0x0204, cell(4, 1) + string16("NEFT CR-ICIC0000001-ACME CORP-SALARY"))
+        stream += record(0x00BD, u16(4) + u16(2)
+            + u16(15) + u32(0 << 2 | 0x02)
+            + u16(15) + u32(15_000_000 << 2 | 0x03)
+            + u16(15) + u32(15_975_050 << 2 | 0x03)
+            + u16(4))
+        stream += record(0x000A, [])
+
+        if !useMiniStream {
+            // Excel pads the Workbook stream past the 4,096-byte mini-stream cutoff.
+            stream += Array(repeating: 0, count: max(0, 4096 - stream.count))
+        }
+        return compoundFile(stream: stream, useMiniStream: useMiniStream)
+    }
+
+    private static func compoundFile(stream: [UInt8], useMiniStream: Bool) -> Data {
+        let sector = 512
+        let end: UInt32 = 0xFFFF_FFFE
+        func padded(_ bytes: [UInt8], to size: Int) -> [UInt8] {
+            bytes + Array(repeating: 0, count: (size - bytes.count % size) % size)
+        }
+        // Sector 0: FAT. Sector 1: directory. Mini layout: sector 2 mini FAT, then the
+        // mini stream (the root entry's data). Regular layout: the stream from sector 2.
+        let data = padded(stream, to: useMiniStream ? 64 : sector)
+        let dataStart: UInt32 = useMiniStream ? 3 : 2
+        let paddedData = padded(data, to: sector)
+        let dataSectors = paddedData.count / sector
+
+        var fat: [UInt32] = [0xFFFF_FFFD, end]
+        if useMiniStream { fat.append(end) }
+        for index in 0..<dataSectors {
+            fat.append(index == dataSectors - 1 ? end : dataStart + UInt32(index) + 1)
+        }
+        fat += Array(repeating: 0xFFFF_FFFF, count: sector / 4 - fat.count)
+
+        var header = [UInt8](repeating: 0, count: 512)
+        func put(_ bytes: [UInt8], at offset: Int) { header.replaceSubrange(offset..<(offset + bytes.count), with: bytes) }
+        put([0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1], at: 0)
+        put(u16(0x3E) + u16(3) + u16(0xFFFE) + u16(9) + u16(6), at: 0x18)
+        put(u32(1), at: 0x2C)                         // FAT sectors
+        put(u32(1), at: 0x30)                         // first directory sector
+        put(u32(4096), at: 0x38)                      // mini stream cutoff
+        put(u32(useMiniStream ? 2 : end) + u32(useMiniStream ? 1 : 0) + u32(end) + u32(0), at: 0x3C)
+        put(u32(0), at: 0x4C)                         // DIFAT[0] = FAT in sector 0
+        for index in 1..<109 { put(u32(0xFFFF_FFFF), at: 0x4C + index * 4) }
+
+        func entry(_ name: String, type: UInt8, start: UInt32, size: Int) -> [UInt8] {
+            var bytes = [UInt8](repeating: 0, count: 128)
+            let units = Array(name.utf16) + [0]
+            for (index, unit) in units.enumerated() {
+                bytes[index * 2] = UInt8(unit & 0xFF)
+                bytes[index * 2 + 1] = UInt8(unit >> 8)
+            }
+            bytes.replaceSubrange(0x40..<0x42, with: u16(units.count * 2))
+            bytes[0x42] = type
+            bytes.replaceSubrange(0x44..<0x50, with: u32(0xFFFF_FFFF) + u32(0xFFFF_FFFF) + u32(0xFFFF_FFFF))
+            bytes.replaceSubrange(0x74..<0x7C, with: u32(start) + u32(UInt32(size)))
+            return bytes
+        }
+        let directory = entry("Root Entry", type: 5, start: useMiniStream ? dataStart : end, size: useMiniStream ? data.count : 0)
+            + entry("Workbook", type: 2, start: useMiniStream ? 0 : dataStart, size: stream.count)
+            + Array(repeating: 0, count: 256)
+
+        var file = header + fat.flatMap { u32($0) } + directory
+        if useMiniStream {
+            let miniSectors = data.count / 64
+            var miniFAT: [UInt32] = (0..<miniSectors).map { $0 == miniSectors - 1 ? end : UInt32($0 + 1) }
+            miniFAT += Array(repeating: 0xFFFF_FFFF, count: sector / 4 - miniFAT.count)
+            file += miniFAT.flatMap { u32($0) }
+        }
+        file += paddedData
+        return Data(file)
+    }
+
+    private static func record(_ type: Int, _ payload: [UInt8]) -> [UInt8] { u16(type) + u16(payload.count) + payload }
+    private static func cell(_ row: Int, _ column: Int) -> [UInt8] { u16(row) + u16(column) + u16(15) }
+    private static func labelSST(row: Int, column: Int, index: Int) -> [UInt8] {
+        record(0x00FD, cell(row, column) + u32(UInt32(index)))
+    }
+    private static func string8(_ text: String) -> [UInt8] { u16(text.utf8.count) + [0x00] + Array(text.utf8) }
+    private static func string16(_ text: String) -> [UInt8] {
+        u16(text.utf16.count) + [0x01] + text.utf16.flatMap { [UInt8($0 & 0xFF), UInt8($0 >> 8)] }
+    }
+    private static func double(_ value: Double) -> [UInt8] {
+        (0..<8).map { UInt8(truncatingIfNeeded: value.bitPattern >> (8 * UInt64($0))) }
+    }
+    private static func u16(_ value: Int) -> [UInt8] { [UInt8(value & 0xFF), UInt8(value >> 8 & 0xFF)] }
+    private static func u32(_ value: UInt32) -> [UInt8] { (0..<4).map { UInt8(truncatingIfNeeded: value >> (8 * UInt32($0))) } }
+    private static func u32(_ value: Int) -> [UInt8] { u32(UInt32(truncatingIfNeeded: value)) }
 }
