@@ -37,6 +37,8 @@ struct IndiaFilingPack: Equatable, Sendable {
     let totalIncome: Decimal
     let evidence: [Evidence]
     let declaredDeductions: [Line]
+    /// Equity gains entered in the tax profile; the regime estimates already include them.
+    let capitalGains: [Line]
     /// Old and new regime estimates, when the profile is complete enough to compute them.
     let regimeComparison: TaxComparison?
     /// Transactions in other currencies, left out of every total.
@@ -45,6 +47,7 @@ struct IndiaFilingPack: Equatable, Sendable {
     static func == (lhs: IndiaFilingPack, rhs: IndiaFilingPack) -> Bool {
         lhs.financialYear == rhs.financialYear && lhs.incomeByCategory == rhs.incomeByCategory
             && lhs.evidence == rhs.evidence && lhs.declaredDeductions == rhs.declaredDeductions
+            && lhs.capitalGains == rhs.capitalGains
             && lhs.totalIncome == rhs.totalIncome && lhs.excludedOtherCurrencyCount == rhs.excludedOtherCurrencyCount
     }
 }
@@ -152,6 +155,12 @@ enum IndiaFilingPackBuilder {
             .filter { $0.amount > 0 }
             .map { IndiaFilingPack.Line(id: $0.id.uuidString, name: [$0.section, $0.name].compactMap { $0 }.joined(separator: " · "), amount: $0.amount) }
 
+        let gains = profile.advancedInputs
+        let capitalGains = [
+            IndiaFilingPack.Line(id: "equitySTCG", name: String(localized: "Equity STCG (Section 111A)"), amount: gains.indiaEquitySTCG),
+            IndiaFilingPack.Line(id: "equityLTCG", name: String(localized: "Equity LTCG (Section 112A)"), amount: gains.indiaEquityLTCG),
+        ].filter { $0.amount > 0 }
+
         return IndiaFilingPack(
             financialYear: financialYear,
             period: period,
@@ -159,6 +168,7 @@ enum IndiaFilingPackBuilder {
             totalIncome: incomeLines.reduce(Decimal(0)) { $0 + $1.amount },
             evidence: evidence,
             declaredDeductions: declared,
+            capitalGains: capitalGains,
             regimeComparison: comparison,
             excludedOtherCurrencyCount: inYear.count - counted.count
         )
