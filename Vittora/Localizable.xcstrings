@@ -13132,6 +13132,54 @@
         }
       }
     },
+    "Capital gains declared in Vittora" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganancias de capital declaradas en Vittora"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vittora में दर्ज पूंजीगत लाभ"
+          }
+        }
+      }
+    },
+    "Equity STCG (Section 111A)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganancias de capital a corto plazo en acciones (sección 111A)"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इक्विटी STCG (धारा 111A)"
+          }
+        }
+      }
+    },
+    "Equity LTCG (Section 112A)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganancias de capital a largo plazo en acciones (sección 112A)"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इक्विटी LTCG (धारा 112A)"
+          }
+        }
+      }
+    },
     "Erase & Start Fresh…" : {
       "localizations" : {
         "es" : {

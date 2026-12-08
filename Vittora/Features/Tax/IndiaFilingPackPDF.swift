@@ -57,6 +57,12 @@ enum IndiaFilingPackPDF {
                     }
                 }
 
+                if !pack.capitalGains.isEmpty {
+                    block(String(localized: "Capital gains declared in Vittora")) {
+                        ForEach(pack.capitalGains) { line in row(line.name, line.amount) }
+                    }
+                }
+
                 block(String(localized: "Spending that may support a deduction")) {
                     if pack.evidence.isEmpty {
                         Text(String(localized: "No matching spending found. Matching looks for words such as PPF, LIC, health insurance, NPS, donation and rent in categories, payees and notes."))

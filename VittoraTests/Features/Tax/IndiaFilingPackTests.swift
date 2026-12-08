@@ -105,6 +105,19 @@ struct IndiaFilingPackTests {
         #expect(pack.evidence.isEmpty)
     }
 
+    @Test("Capital gains from the tax profile are listed, zero amounts left out")
+    func capitalGains() throws {
+        var profile = TaxProfile(financialYear: "2026-27")
+        profile.advancedInputs.indiaEquityLTCG = 210_000
+        let pack = try build([], profile: profile)
+        #expect(pack.capitalGains.map(\.id) == ["equityLTCG"])
+        #expect(pack.capitalGains.first?.amount == 210_000)
+
+        profile.advancedInputs.indiaEquitySTCG = 40_000
+        #expect(try build([], profile: profile).capitalGains.map(\.amount) == [40_000, 210_000])
+        #expect(try build([]).capitalGains.isEmpty)
+    }
+
     @Test("The PDF has a summary page plus a page per section of evidence")
     func pdfPages() throws {
         let pack = try build([
