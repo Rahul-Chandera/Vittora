@@ -89,7 +89,7 @@ struct Tax80CComparisonView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(VColors.groupedBackground)
             .navigationTitle(String(localized: "Compare 80C Options"))
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
@@ -299,7 +299,7 @@ struct Tax80CComparisonView: View {
     ) -> some View {
         let field = TextField("", text: text, prompt: Text(prompt).foregroundStyle(VColors.placeholderText))
             .vFormField(inline: true)
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             .keyboardType(.decimalPad)
             .textContentType(nil)
             #endif

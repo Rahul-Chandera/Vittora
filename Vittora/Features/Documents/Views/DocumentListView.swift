@@ -114,7 +114,7 @@ struct DocumentListView: View {
             Spacer()
 
             Menu {
-                #if os(iOS)
+                #if os(iOS) || os(visionOS)
                 Button {
                     startScanIfAllowed { showScanner = true }
                 } label: {

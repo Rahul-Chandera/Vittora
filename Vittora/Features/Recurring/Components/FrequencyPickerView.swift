@@ -37,7 +37,7 @@ struct FrequencyPickerView: View {
                     TextField(String(localized: "Days"), text: $customDays, prompt: Text(String(localized: "Days")).foregroundStyle(VColors.placeholderText))
                         .vFormField()
                         .font(VTypography.callout)
-                        #if os(iOS)
+                        #if os(iOS) || os(visionOS)
                         .keyboardType(.numberPad)
                         .textContentType(nil)
                         #endif
