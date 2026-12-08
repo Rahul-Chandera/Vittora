@@ -7,7 +7,7 @@ struct PeriodSelectorView: View {
 
     @ViewBuilder
     var body: some View {
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         if horizontalSizeClass == .compact {
             periodPicker.pickerStyle(.menu)
         } else {

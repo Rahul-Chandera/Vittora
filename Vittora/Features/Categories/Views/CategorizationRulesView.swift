@@ -97,7 +97,7 @@ struct CategorizationRulesView: View {
                 .vListContentTint()
             }
             .vListSelectionTint()
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             .listStyle(.insetGrouped)
             #else
             .listStyle(.inset)
@@ -203,7 +203,7 @@ struct CategorizationRuleFormView: View {
                         Section {
                             TextField(String(localized: "Keyword"), text: Bindable(vm).keyword, prompt: Text(String(localized: "Keyword")).foregroundStyle(VColors.placeholderText))
                                 .vFormField()
-                                #if os(iOS)
+                                #if os(iOS) || os(visionOS)
                                 .textInputAutocapitalization(.never)
                                 #endif
                                 .autocorrectionDisabled()
@@ -241,7 +241,7 @@ struct CategorizationRuleFormView: View {
                         ? String(localized: "New Rule")
                         : String(localized: "Edit Rule")
                 )
-                #if os(iOS)
+                #if os(iOS) || os(visionOS)
                 .navigationBarTitleDisplayMode(.inline)
                 #endif
                 .toolbar {

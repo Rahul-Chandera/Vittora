@@ -21,7 +21,7 @@ struct PayeeFormView: View {
             }
         }
         .navigationTitle(editingPayee == nil ? String(localized: "New Payee") : String(localized: "Edit Payee"))
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .toolbar {
@@ -82,7 +82,7 @@ struct PayeeFormView: View {
                 Section {
                     TextField(String(localized: "Name"), text: Bindable(vm).name, prompt: Text(String(localized: "Name")).foregroundStyle(VColors.placeholderText))
                         .vFormField()
-                        #if os(iOS)
+                        #if os(iOS) || os(visionOS)
                         .textContentType(.name)
                         #endif
                 } header: {
@@ -98,7 +98,7 @@ struct PayeeFormView: View {
                             .accessibilityHidden(true)
                         TextField(String(localized: "Phone"), text: Bindable(vm).phone, prompt: Text(String(localized: "Phone")).foregroundStyle(VColors.placeholderText))
                             .vFormField()
-                            #if os(iOS)
+                            #if os(iOS) || os(visionOS)
                             .keyboardType(.phonePad)
                             .textContentType(.telephoneNumber)
                             #endif
@@ -111,7 +111,7 @@ struct PayeeFormView: View {
                             .accessibilityHidden(true)
                         TextField(String(localized: "Email"), text: Bindable(vm).email, prompt: Text(String(localized: "Email")).foregroundStyle(VColors.placeholderText))
                             .vFormField()
-                            #if os(iOS)
+                            #if os(iOS) || os(visionOS)
                             .keyboardType(.emailAddress)
                             .textContentType(.emailAddress)
                             .textInputAutocapitalization(.never)

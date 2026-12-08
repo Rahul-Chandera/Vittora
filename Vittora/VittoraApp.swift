@@ -10,7 +10,7 @@ import SwiftData
 import OSLog
 import CoreSpotlight
 import VittoraCore
-#if os(iOS)
+#if os(iOS) || os(visionOS)
 import UIKit
 #endif
 
@@ -24,7 +24,7 @@ struct VittoraApp: App {
     @State private var syncService: SyncStatusService
     @State private var syncConflictHandler: SyncConflictHandler
     @State private var cloudKitSyncMonitor: CloudKitSyncMonitor?
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     @State private var watchBridge: WatchBridgeService?
     #endif
     @State private var notificationTimeChangeObservers: [NSObjectProtocol] = []
@@ -33,7 +33,7 @@ struct VittoraApp: App {
     @Environment(\.scenePhase) private var scenePhase
     // Household invitations (M3.4.1) only reach the app through a platform
     // delegate; see HouseholdShareAcceptance.
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     @UIApplicationDelegateAdaptor(VittoraAppDelegate.self) private var appDelegate
     #elseif os(macOS)
     @NSApplicationDelegateAdaptor(VittoraAppDelegate.self) private var appDelegate
@@ -164,7 +164,7 @@ struct VittoraApp: App {
 
         recurringGenerationCoordinator = dependencyContainer.recurringGenerationCoordinator
 
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         if !isRunningAutomatedTests, let recurringGenerationCoordinator {
             BackgroundTaskScheduler.register(coordinator: recurringGenerationCoordinator)
         }
@@ -309,13 +309,13 @@ struct VittoraApp: App {
                         dependencies.purchaseService.start()
                         HouseholdStore.shared.start()
                         registerQuickAddIntentHandler()
-                        #if os(iOS)
+                        #if os(iOS) || os(visionOS)
                         activateWatchBridgeIfNeeded()
                         #endif
                         registerSpotlightSyncHook()
                         await performStartupTasksIfNeeded()
                         await drainQuickLogQueue()
-                        #if os(iOS)
+                        #if os(iOS) || os(visionOS)
                         // Seed (and other startup writes) finish after activate; push once more
                         // so the watch gets a post-seed snapshot without waiting for a later edit.
                         watchBridge?.pushSnapshot()
@@ -422,7 +422,7 @@ struct VittoraApp: App {
                 PerformanceLogger.App.sceneDidBecomeActive()
                 Task {
                     await syncService.checkiCloudStatus()
-                    #if os(iOS)
+                    #if os(iOS) || os(visionOS)
                     BackgroundTaskScheduler.scheduleNextRefresh()
                     watchBridge?.pushSnapshot()
                     #endif
@@ -434,6 +434,24 @@ struct VittoraApp: App {
         .onChange(of: syncService.iCloudAccountAvailable) { _, available in
             appState.isHandoffAdvertisingSuspended = !available
         }
+
+        #if os(visionOS)
+        WindowGroup(id: ReportWindowView.sceneID, for: ReportType.self) { $type in
+            if let modelContainer, let type {
+                ReportWindowView(type: type)
+                    .vittoraAppEnvironments(
+                        appState: appState,
+                        dependencies: dependencies,
+                        settingsVM: settingsVM,
+                        syncService: syncService,
+                        syncConflictHandler: syncConflictHandler,
+                        modelContainer: modelContainer
+                    )
+                    .vittoraSwitchTint()
+            }
+        }
+        .defaultSize(width: 760, height: 880)
+        #endif
 
         #if os(macOS)
         Settings {
@@ -510,7 +528,7 @@ struct VittoraApp: App {
     private func registerNotificationTimeChangeObservers() {
         guard notificationTimeChangeObservers.isEmpty else { return }
         var names = [Notification.Name.NSSystemTimeZoneDidChange]
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         names.append(UIApplication.significantTimeChangeNotification)
         #endif
         notificationTimeChangeObservers = names.map { name in
@@ -574,7 +592,7 @@ struct VittoraApp: App {
         }
     }
 
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     private func activateWatchBridgeIfNeeded() {
         guard watchBridge == nil, let modelContainer else { return }
 

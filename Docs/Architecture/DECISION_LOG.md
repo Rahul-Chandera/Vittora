@@ -469,3 +469,16 @@ All on `C7B59D69-56FC-4FD6-A5D6-18DB5DCBC852` (iPhone 16 / iOS 26.5), counts fro
 - **Release impact:** `HouseholdBudget` and `HouseholdExpense` are new record types. Development creates them on the first save. Production needs **Deploy Schema Changes** before a release carrying this feature (see RELEASE_CHECKLIST), and that is the owner's action.
 - Not verified by automation: sharing between two iCloud accounts. The simulator build has CloudKit disabled (`CloudKitRuntimeSupport`), so the end-to-end flow needs two real Apple IDs on devices. Unit tests cover mapping, merging, totals, permissions and the cache. `--ui-test-seed-household` renders the screens without CloudKit.
 - Revisit if: SwiftData gains shared-database support, at which point the zone and engine can be replaced by models.
+
+## DEC-030: Vision Pro is a destination of the main app target, not a separate app
+
+- Status: Accepted (2026-12-08). M3.1.1 and M3.1.3.
+- Decision: `Vittora` gains `xros`/`xrsimulator` in `SUPPORTED_PLATFORMS` and device family 7, and `VittoraCore` gains `.visionOS(.v26)`. Same bundle ID, same CloudKit container, same code. A separate target would have duplicated the build settings, entitlements and every future feature flag.
+- Platform gates: `#if os(iOS)` became `#if os(iOS) || os(visionOS)` across `Vittora/`, then was narrowed back to `os(iOS)` wherever visionOS lacks the API: FinanceKit (Apple Wallet import), ActivityKit (Live Activities), haptics, keyboard toolbars and `scrollDismissesKeyboard`. File protection in `VittoraCore` applies on visionOS too.
+- Purchases: visionOS has no `Product.purchase()`. `PurchaseService.purchase` now takes the view's `@Environment(\.purchase)` action on every platform, which also anchors the confirmation to the right scene.
+- Navigation: the visionOS tab ornament shows at most eight items, and sectioned tabs there become a text-only picker. Vision Pro gets a flat set (Dashboard, Transactions, Budgets, Savings, Reports, Tax) plus the More hub for Debt, Splits and Settings. `AppTab.compactTabBarTabs` is the single list the selection clamp and the hub both read, so a deep link can never select an undeclared tab.
+- Report windows (M3.1.3): `WindowGroup(id: "report", for: ReportType.self)`, opened from a report card's context menu or the report's toolbar. The window follows the main window's app lock and privacy shield; it never shows figures the main window is hiding.
+- App icon: `AppIcon-visionOS` is a two-layer image stack whose back layer is the iOS icon and whose front is empty. It works, but has no parallax. A designed front layer (the cards and dashboard glyph, on a transparent ground) should replace it before the Vision Pro release.
+- Not done: M3.1.2 (RealityKit volumetric charts) and M3.1.4 (immersive planning). Both are new experiences, not ports, and wait for a reason to exist beyond the plan line.
+- Release impact: App Store Connect needs the visionOS platform added to the app record, and visionOS screenshots. Until then, Vision Pro users keep getting the iPad app.
+- Not in CI: CI builds iOS and macOS only. `make build-visionos` builds it locally; add it to the `build` job once the runner image's visionOS SDK is confirmed.

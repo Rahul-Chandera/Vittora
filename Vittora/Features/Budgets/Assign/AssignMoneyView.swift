@@ -21,7 +21,7 @@ struct AssignMoneyView: View {
                 }
             }
             .navigationTitle(String(localized: "Assign Money"))
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
@@ -101,7 +101,7 @@ struct AssignMoneyView: View {
                     ), prompt: Text(money(0)))
                     // On Mac the title was drawn as a "$0.00" label beside every field.
                     .vFormField(inline: true)
-                    #if os(iOS)
+                    #if os(iOS) || os(visionOS)
                     .keyboardType(.decimalPad)
                     #endif
                     .multilineTextAlignment(.trailing)

@@ -26,7 +26,7 @@ struct TaxProfileFormView: View {
                 }
             }
             .navigationTitle(String(localized: "Tax Profile"))
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
@@ -105,7 +105,7 @@ struct TaxProfileFormView: View {
                     HStack {
                         TextField(String(localized: "0"), text: Bindable(vm).incomeString, prompt: Text(String(localized: "0")).foregroundStyle(VColors.placeholderText))
                             .vFormField()
-                            #if os(iOS)
+                            #if os(iOS) || os(visionOS)
                             .keyboardType(.numberPad)
                             .textContentType(nil)
                             #endif
@@ -176,7 +176,7 @@ struct TaxProfileFormView: View {
                                     .foregroundStyle(VColors.textSecondary)
                                 TextField(String(localized: "Annual basic salary + DA"), text: Bindable(vm).indiaBasicSalaryString, prompt: Text(String(localized: "Annual basic salary + DA")).foregroundStyle(VColors.placeholderText))
                                     .vFormField()
-                                    #if os(iOS)
+                                    #if os(iOS) || os(visionOS)
                                     .keyboardType(.numberPad)
                                     #endif
                                     .onChange(of: vm.indiaBasicSalaryString) { _, _ in vm.recalculateLive() }
@@ -186,7 +186,7 @@ struct TaxProfileFormView: View {
                                     .foregroundStyle(VColors.textSecondary)
                                 TextField(String(localized: "Annual HRA received"), text: Bindable(vm).indiaHRAPaidString, prompt: Text(String(localized: "Annual HRA received")).foregroundStyle(VColors.placeholderText))
                                     .vFormField()
-                                    #if os(iOS)
+                                    #if os(iOS) || os(visionOS)
                                     .keyboardType(.numberPad)
                                     #endif
                                     .onChange(of: vm.indiaHRAPaidString) { _, _ in vm.recalculateLive() }
@@ -196,7 +196,7 @@ struct TaxProfileFormView: View {
                                     .foregroundStyle(VColors.textSecondary)
                                 TextField(String(localized: "Annual rent paid"), text: Bindable(vm).indiaRentPaidString, prompt: Text(String(localized: "Annual rent paid")).foregroundStyle(VColors.placeholderText))
                                     .vFormField()
-                                    #if os(iOS)
+                                    #if os(iOS) || os(visionOS)
                                     .keyboardType(.numberPad)
                                     #endif
                                     .onChange(of: vm.indiaRentPaidString) { _, _ in vm.recalculateLive() }
@@ -615,7 +615,7 @@ struct TaxProfileFormView: View {
 
     @ViewBuilder
     private func indiaRegimePicker(_ vm: TaxProfileFormViewModel) -> some View {
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         if horizontalSizeClass == .compact {
             regimePicker(vm).pickerStyle(.menu)
         } else {
@@ -662,7 +662,7 @@ struct TaxProfileFormView: View {
         let amountField = HStack {
             TextField("", text: text, prompt: Text("0").foregroundStyle(VColors.placeholderText))
                 .vFormField(inline: true)
-                #if os(iOS)
+                #if os(iOS) || os(visionOS)
                 .keyboardType(.decimalPad)
                 .textContentType(nil)
                 #endif
@@ -757,7 +757,7 @@ private struct AddDeductionSheet: View {
                             Text(country.currencySymbol).foregroundStyle(VColors.textSecondary)
                             TextField("", text: $amountString, prompt: Text("0").foregroundStyle(VColors.placeholderText))
                                 .vFormField()
-                                #if os(iOS)
+                                #if os(iOS) || os(visionOS)
                                 .keyboardType(.numberPad)
                                 .textContentType(nil)
                                 #endif
@@ -771,7 +771,7 @@ private struct AddDeductionSheet: View {
             }
             .vListSelectionTint()
             .navigationTitle(String(localized: "Add Deduction"))
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {

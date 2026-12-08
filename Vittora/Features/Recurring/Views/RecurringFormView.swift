@@ -41,7 +41,7 @@ struct RecurringFormView: View {
                                     )
                                         .vFormField()
                                         .font(VTypography.body)
-                                        #if os(iOS)
+                                        #if os(iOS) || os(visionOS)
                                         .keyboardType(.decimalPad)
                                         .textContentType(nil)
                                         #endif
@@ -284,7 +284,7 @@ struct RecurringFormView: View {
             }
             .tint(VColors.textCursor)
             .navigationTitle(viewModel?.isEditing ?? false ? String(localized: "Edit Recurring") : String(localized: "New Recurring"))
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
@@ -448,7 +448,7 @@ struct RecurringCategoryPickerView: View {
             .buttonStyle(.plain)
         }
         .navigationTitle(String(localized: "Select Category"))
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .navigationBarTitleDisplayMode(.inline)
         #else
         // macOS sheets resize to the pushed view's ideal size; List reports a

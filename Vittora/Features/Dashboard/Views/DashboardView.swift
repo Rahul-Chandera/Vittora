@@ -6,7 +6,7 @@ struct DashboardView: View {
     @Environment(\.dependencies) private var dependencies
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.currencyCode) private var currencyCode
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     #endif
     @State private var vm: DashboardViewModel?
     @State private var navigateDestination: NavigationDestination?
@@ -18,7 +18,7 @@ struct DashboardView: View {
     static let hidesQuickEntryForCapture = ProcessInfo.processInfo.arguments
         .contains("--ui-test-hide-quick-entry")
     @State private var lastScrollOffsetY: CGFloat = 0
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     @State private var dashboardWidth: CGFloat = 0
     private static let twoColumnMinimumWidth: CGFloat = 700
     /// The iPhone Duo's fold while it divides the display (half open), in the
@@ -30,7 +30,7 @@ struct DashboardView: View {
     /// column's content sits in it; even otherwise.
     private var columnLayout: (spacing: CGFloat, leadingWidth: CGFloat?) {
         let spacing = VSpacing.dashboardSectionSpacing
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         if let fold = foldFrame {
             let gap = max(spacing, fold.width)
             return (gap, max(0, fold.midX - gap / 2 - VSpacing.screenPadding))
@@ -110,7 +110,7 @@ struct DashboardView: View {
     @ViewBuilder
     private func dashboardContent(_ vm: DashboardViewModel) -> some View {
         ScrollView {
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             // Two columns once there is room for them (iPad, the iPhone Duo's
             // inner display in landscape). One column stretched across ~900 pt,
             // and two equal columns also part cleanly at the Duo's fold.
@@ -123,13 +123,13 @@ struct DashboardView: View {
             macLayout(vm)
             #endif
         }
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { dashboardWidth = $0 }
         .onGeometryChange(for: CGRect?.self) { proxy in
             // ReservedRegion only exists in the iOS 27.1 SDK (SwiftUICore 8.0.85).
             // CI builds with an older Xcode, which has no fold to read anyway.
             #if canImport(SwiftUICore, _version: 8.0.85)
-            if #available(iOS 27.1, *) {
+            if #available(iOS 27.1, visionOS 27.1, *) {
                 return proxy.reservedRegions(kind: .division).first(where: \.isActive)?.frame
             }
             #endif
