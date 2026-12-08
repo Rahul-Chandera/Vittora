@@ -43,7 +43,7 @@ struct LegalDocumentView: View {
             }
         }
         .navigationTitle(document.title)
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .task {

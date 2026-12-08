@@ -36582,6 +36582,54 @@
           }
         }
       }
+    },
+    "Open in New Window" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir en una ventana nueva"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नई विंडो में खोलें"
+          }
+        }
+      }
+    },
+    "Vittora Is Locked" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vittora está bloqueada"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vittora लॉक है"
+          }
+        }
+      }
+    },
+    "Unlock Vittora in its main window to see this report." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloquea Vittora en su ventana principal para ver este informe."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह रिपोर्ट देखने के लिए Vittora को उसकी मुख्य विंडो में अनलॉक करें।"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

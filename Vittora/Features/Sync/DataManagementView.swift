@@ -96,7 +96,7 @@ struct DataManagementView: View {
             }
         }
         .navigationTitle(String(localized: "Manage Data"))
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .task {

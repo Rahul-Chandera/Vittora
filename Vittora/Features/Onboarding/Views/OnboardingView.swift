@@ -1,13 +1,13 @@
 import SwiftUI
 import VittoraCore
-#if os(iOS)
+#if os(iOS) || os(visionOS)
 import UIKit
 #endif
 
 struct OnboardingView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     #endif
     @State private var vm: OnboardingViewModel
@@ -83,7 +83,7 @@ struct OnboardingView: View {
             // step. Resign globally on every step change.
             dismissKeyboard()
         }
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .onChange(of: horizontalSizeClass, initial: true) { _, new in
             vm.isAccountSubStepEnabled = new == .compact
             if new != .compact { vm.accountSubStep = .type }
@@ -92,7 +92,7 @@ struct OnboardingView: View {
     }
 
     private func dismissKeyboard() {
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         UIApplication.shared.sendAction(
             #selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil
         )
@@ -389,7 +389,7 @@ private struct ProfileStepView: View {
                 .vFormField()
                 .font(VTypography.title3)
                 .multilineTextAlignment(.center)
-                #if os(iOS)
+                #if os(iOS) || os(visionOS)
                 .textContentType(.name)
                 #endif
                 .padding(VSpacing.md)
@@ -507,7 +507,7 @@ private struct AccountSetupStepView: View {
 
                             TextField(String(localized: "0"), text: $vm.openingBalance, prompt: Text(String(localized: "0")).foregroundStyle(VColors.placeholderText))
                                 .vFormField()
-                                #if os(iOS)
+                                #if os(iOS) || os(visionOS)
                                 .keyboardType(.decimalPad)
                                 .textContentType(nil)
                                 #endif
@@ -635,7 +635,7 @@ private struct AccountSetupStepView: View {
 
                             TextField(String(localized: "0"), text: $vm.openingBalance, prompt: Text(String(localized: "0")).foregroundStyle(VColors.placeholderText))
                                 .vFormField()
-                                #if os(iOS)
+                                #if os(iOS) || os(visionOS)
                                 .keyboardType(.decimalPad)
                                 .textContentType(nil)
                                 #endif
