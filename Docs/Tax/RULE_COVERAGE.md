@@ -48,7 +48,8 @@ in `VittoraTests/Features/Tax/TaxReviewRegressionTests.swift`.
 
 ## US Coverage (current)
 
-- All five filing statuses; tax years 2024–2026
+- All five filing statuses; tax years 2024–2027 (2027 from Rev. Proc. 2026-35,
+  checked 7 December 2026)
 - Income: wages or net self-employment profit, other investment income
   (ordinary, in addition to wages), short/long-term gains netted Schedule-D
   style (net loss limited to $3,000 / $1,500 MFS, excess carried forward),
@@ -91,7 +92,9 @@ in `VittoraTests/Features/Tax/TaxReviewRegressionTests.swift`.
 
 ## Canada Coverage (current)
 
-- Tax years 2025 and 2026; federal and all 13 provinces/territories
+- Tax years 2025–2027; federal and all 13 provinces/territories. 2027 is from
+  T4127 (124th edition, checked 7 December 2026); Quebec had not published 2027
+  figures, so Quebec 2027 holds its 2026 brackets and BPA and the estimate warns
 - CPP or QPP (Quebec rates) and EI first: enhanced part deducted, base part
   and EI as credits; self-employed pay both shares, deduct the employer half,
   no EI
@@ -114,11 +117,11 @@ in `VittoraTests/Features/Tax/TaxReviewRegressionTests.swift`.
 
 Rates are **in-binary data, keyed by year**, not literals inside the calculators:
 
-- `Vittora/Core/Infrastructure/Tax/USTaxRuleTable.swift` — tax years 2024, 2025, 2026
+- `Vittora/Core/Infrastructure/Tax/USTaxRuleTable.swift` — tax years 2024, 2025, 2026, 2027
 - `Vittora/Core/Infrastructure/Tax/IndiaTaxRuleTable.swift` — FY 2024-25, FY 2025-26, tax year 2026-27
 - `Vittora/Core/Infrastructure/Tax/UKTaxRuleTable.swift` — 2025-26, 2026-27
 - `Vittora/Core/Infrastructure/Tax/AUTaxRuleTable.swift` — 2025-26, 2026-27
-- `Vittora/Core/Infrastructure/Tax/CATaxRuleTable.swift` — 2025, 2026
+- `Vittora/Core/Infrastructure/Tax/CATaxRuleTable.swift` — 2025, 2026, 2027
 
 The calculators contain logic only. Adding a future year is a data edit: one
 `YearRules` literal plus golden rows.
