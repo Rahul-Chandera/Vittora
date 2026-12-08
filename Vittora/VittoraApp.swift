@@ -467,6 +467,9 @@ struct VittoraApp: App {
         }
         .windowStyle(.volumetric)
         .defaultSize(width: 1.1, height: 0.5, depth: 0.35, in: .meters)
+        // A volume's automatic resizability is its content's size, and the content starts
+        // as a progress spinner: the volume opened a few centimetres wide and cut the chart off.
+        .windowResizability(.contentMinSize)
 
         ImmersiveSpace(id: PlanningSpaceView.sceneID) {
             if let modelContainer {
