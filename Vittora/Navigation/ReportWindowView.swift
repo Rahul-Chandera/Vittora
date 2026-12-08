@@ -2,35 +2,53 @@
 import SwiftUI
 import VittoraCore
 
-/// A report in a window of its own, so several can sit side by side on Vision Pro.
-struct ReportWindowView: View {
-    static let sceneID = "report"
+extension AppState {
+    /// ContentView's lock rule. Every other scene (report windows, the 3D chart, the
+    /// planning space) follows it: none may show figures the main window is hiding.
+    /// Unlocking happens in the main window only.
+    func hidesFigures(appLockEnabled: Bool) -> Bool {
+        (!isUITesting || exercisesAppLockPolicy)
+            && appLockEnabled
+            && (isLocked || !isAuthenticated)
+    }
+}
 
-    let type: ReportType
+/// `content` in a secondary window, or a lock notice while the main window is locked.
+struct LockAwareSceneContent<Content: View>: View {
+    @ViewBuilder let content: () -> Content
     @Environment(AppState.self) private var appState
     @Environment(SettingsViewModel.self) private var settingsVM
 
     var body: some View {
         ZStack {
-            // ContentView's lock rule: a second window must not show figures the main
-            // window is hiding. Unlocking happens there, and this follows appState.
-            if !appState.isUITesting || appState.exercisesAppLockPolicy,
-                settingsVM.isAppLockEnabled,
-                appState.isLocked || !appState.isAuthenticated {
+            if appState.hidesFigures(appLockEnabled: settingsVM.isAppLockEnabled) {
                 ContentUnavailableView(
                     String(localized: "Vittora Is Locked"),
                     systemImage: "lock.fill",
                     description: Text(String(localized: "Unlock Vittora in its main window to see this report."))
                 )
             } else {
-                NavigationStack {
-                    NavigationDestinationView(destination: .reportDetail(type: type))
-                        .withNavigationDestinations()
-                }
+                content()
             }
 
             if appState.isPrivacyShieldVisible {
                 PrivacyShieldOverlay()
+            }
+        }
+    }
+}
+
+/// A report in a window of its own, so several can sit side by side on Vision Pro.
+struct ReportWindowView: View {
+    static let sceneID = "report"
+
+    let type: ReportType
+
+    var body: some View {
+        LockAwareSceneContent {
+            NavigationStack {
+                NavigationDestinationView(destination: .reportDetail(type: type))
+                    .withNavigationDestinations()
             }
         }
     }
