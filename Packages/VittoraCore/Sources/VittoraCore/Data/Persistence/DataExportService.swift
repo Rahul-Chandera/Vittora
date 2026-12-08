@@ -220,7 +220,7 @@ public final class DataExportService: DataExportServiceProtocol, Sendable {
             try handle.seekToEnd()
             try handle.write(contentsOf: data)
         } else {
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             try data.write(to: url, options: [.atomic, .completeFileProtection])
             try FileManager.default.setAttributes(
                 [.protectionKey: FileProtectionType.complete],
@@ -377,7 +377,7 @@ public final class DataExportService: DataExportServiceProtocol, Sendable {
         }
 
         do {
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             try data.write(to: url, options: [.atomic, .completeFileProtection])
             try FileManager.default.setAttributes(
                 [.protectionKey: FileProtectionType.complete],

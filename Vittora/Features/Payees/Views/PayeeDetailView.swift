@@ -17,7 +17,7 @@ struct PayeeDetailView: View {
             }
         }
         .navigationTitle(viewModel?.payee?.name ?? "Payee")
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .toolbar {
@@ -157,7 +157,7 @@ struct PayeeDetailView: View {
             .vListContentTint()
         }
         .vListSelectionTint()
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .listStyle(.insetGrouped)
         #else
         .listStyle(.inset)

@@ -197,7 +197,7 @@ struct TransactionDetailView: View {
                 // safeAreaPadding, not safeAreaInset: a stack of cards, and an
                 // opaque inset paints OVER the last one, slicing it mid-glyph.
                 .safeAreaPadding(.bottom, dynamicTypeSize.isAccessibilitySize ? 140 : 72)
-                #if os(iOS)
+                #if os(iOS) || os(visionOS)
                 .navigationBarTitleDisplayMode(.inline)
                 #endif
                 .toolbar {

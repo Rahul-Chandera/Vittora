@@ -13132,6 +13132,54 @@
         }
       }
     },
+    "Capital gains declared in Vittora" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganancias de capital declaradas en Vittora"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vittora में दर्ज पूंजीगत लाभ"
+          }
+        }
+      }
+    },
+    "Equity STCG (Section 111A)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganancias de capital a corto plazo en acciones (sección 111A)"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इक्विटी STCG (धारा 111A)"
+          }
+        }
+      }
+    },
+    "Equity LTCG (Section 112A)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganancias de capital a largo plazo en acciones (sección 112A)"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इक्विटी LTCG (धारा 112A)"
+          }
+        }
+      }
+    },
     "Erase & Start Fresh…" : {
       "localizations" : {
         "es" : {
@@ -36947,6 +36995,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "हम आपके %@ क्रेडिट लोड नहीं कर सके।"
+          }
+        }
+      }
+    },
+    "Open in New Window" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir en una ventana nueva"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नई विंडो में खोलें"
+          }
+        }
+      }
+    },
+    "Vittora Is Locked" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vittora está bloqueada"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vittora लॉक है"
+          }
+        }
+      }
+    },
+    "Unlock Vittora in its main window to see this report." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloquea Vittora en su ventana principal para ver este informe."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह रिपोर्ट देखने के लिए Vittora को उसकी मुख्य विंडो में अनलॉक करें।"
           }
         }
       }

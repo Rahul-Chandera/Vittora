@@ -96,6 +96,9 @@ struct ReportsHomeView: View {
                             .accessibilityLabel(card.title)
                             .accessibilityHint(card.subtitle)
                             .accessibilityIdentifier("report-card-\(card.type.rawValue)")
+                            #if os(visionOS)
+                            .contextMenu { OpenReportWindowButton(type: card.type) }
+                            #endif
                         }
                     }
                 }
@@ -109,6 +112,11 @@ struct ReportsHomeView: View {
             .navigationDestination(for: ReportType.self) { type in
                 reportView(for: type)
                     .advertisesHandoff(.reportDetail(type: type.rawValue, start: nil, end: nil))
+                    #if os(visionOS)
+                    .toolbar {
+                        ToolbarItem(placement: .secondaryAction) { OpenReportWindowButton(type: type) }
+                    }
+                    #endif
             }
             .navigationDestination(item: $pendingReportType) { type in
                 reportView(for: type)

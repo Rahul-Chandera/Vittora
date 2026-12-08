@@ -27,7 +27,7 @@ struct ExtractedFieldRow: View {
                 .vFormField()
                 .font(VTypography.body)
                 .foregroundColor(VColors.textPrimary)
-                #if os(iOS)
+                #if os(iOS) || os(visionOS)
                 .keyboardType(platformKeyboardType)
                 #endif
         }
@@ -48,7 +48,7 @@ struct ExtractedFieldRow: View {
             .cornerRadius(VSpacing.cornerRadiusPill)
     }
 
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     private var platformKeyboardType: UIKeyboardType {
         switch keyboardType {
         case .text:   return .default

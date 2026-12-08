@@ -27,7 +27,7 @@ struct MonthlyOverviewView: View {
         }
         .background(VColors.groupedBackground)
         .navigationTitle(String(localized: "Monthly Overview"))
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .toolbar {

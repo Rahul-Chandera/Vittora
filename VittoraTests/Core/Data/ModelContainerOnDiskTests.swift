@@ -11,7 +11,7 @@ import VittoraCore
 struct ModelContainerOnDiskTests {
 
     /// Seeds an on-disk store at **Schema V1** (nested snapshot without `transferPairID`),
-    /// reopens at Schema V7 with `VittoraMigrationPlan`, and asserts legacy rows survive
+    /// reopens at the current schema with `VittoraMigrationPlan`, and asserts legacy rows survive
     /// with `transferPairID == nil` until explicitly set post-migrate.
     @Test("on-disk V1 store migrates to current schema preserving transaction data")
     func onDiskStoreMigratesV1ToCurrent() throws {
@@ -46,12 +46,15 @@ struct ModelContainerOnDiskTests {
             try ctx.save()
         }
 
-        // Phase 2: reopen at V7, the plan's terminal version. A SchemaMigrationPlan always
-        // migrates the store all the way to its last version, so opening at an intermediate
-        // version (V2 here, until V7 was added on 2026-07-21) throws loadIssueModelContainer
-        // with 'store version hashes didn't migrate'. The V1 stage still runs; this asserts
-        // the seeded V1 row survives the whole V1 to V7 chain.
-        let currentSchema = Schema(VittoraSchemaV7.models)
+        // Phase 2: reopen at the CURRENT schema (the plan's terminal version). A
+        // SchemaMigrationPlan always migrates the store all the way to its last version, so
+        // opening at an intermediate version throws loadIssueModelContainer with 'store
+        // version hashes didn't migrate'. It must also be the current schema because this
+        // fetches the live `SDTransaction`: since V8 froze the pre-V8 shape into
+        // `VittoraSchemaV7.SDTransaction`, a V7-opened container registers that snapshot and
+        // the fetch aborts with "Failed to cast model VittoraCore.SDTransaction". This
+        // asserts the seeded V1 row survives the whole V1 to current chain.
+        let currentSchema = Schema(ModelContainerConfig.allModels)
         let config = ModelConfiguration(schema: currentSchema, url: storeURL, cloudKitDatabase: .none)
         let container = try ModelContainer(
             for: currentSchema,
@@ -75,7 +78,7 @@ struct ModelContainerOnDiskTests {
         migrated.transferPairID = pairID
         try ctx.save()
 
-        // Phase 3: round-trip at V7 to confirm the new column persists.
+        // Phase 3: round-trip at the current schema to confirm the new column persists.
         let reopened = try ModelContainer(
             for: currentSchema,
             migrationPlan: VittoraMigrationPlan.self,

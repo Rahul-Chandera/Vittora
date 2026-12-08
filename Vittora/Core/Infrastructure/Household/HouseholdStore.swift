@@ -538,7 +538,7 @@ nonisolated enum HouseholdPersistence {
             let data = try JSONEncoder().encode(snapshot)
             // UnlessOpen, not complete: CKSyncEngine can deliver changes
             // while the device is locked, and the write must not fail then.
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             try data.write(to: fileURL, options: [.atomic, .completeFileProtectionUnlessOpen])
             #else
             try data.write(to: fileURL, options: .atomic)

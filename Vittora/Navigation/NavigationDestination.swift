@@ -34,7 +34,7 @@ enum NavigationDestination: Hashable {
     case settingsDetail(section: SettingsSection)
 }
 
-enum ReportType: String, Hashable, Sendable, CaseIterable {
+enum ReportType: String, Hashable, Sendable, CaseIterable, Codable {
     case fiftyThirtyTwenty, monthly, category, trends, custom, annual, cashFlow, cashFlowForecast, netWorth, subscriptionAudit, emergencyFund, yearInReview, healthScore, spendingOutlook, gstCredits
 }
 

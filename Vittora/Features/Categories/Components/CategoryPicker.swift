@@ -42,7 +42,7 @@ struct CategoryPicker: View {
         }
         .vListSelectionTint()
         .navigationTitle(title)
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .navigationBarTitleDisplayMode(.inline)
         #else
         // A macOS sheet resizes to the pushed view's ideal size, and List

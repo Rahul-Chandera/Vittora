@@ -42,7 +42,7 @@ struct InvestmentFormView: View {
                             Spacer()
                             TextField("", text: $amountText, prompt: Text("0").foregroundStyle(VColors.placeholderText))
                                 .vFormField(inline: true)
-                                #if os(iOS)
+                                #if os(iOS) || os(visionOS)
                                 .keyboardType(.decimalPad)
                                 #endif
                                 .multilineTextAlignment(.trailing)
@@ -101,7 +101,7 @@ struct InvestmentFormView: View {
                     ? String(localized: "Add Investment")
                     : String(localized: "Edit Investment")
             )
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
