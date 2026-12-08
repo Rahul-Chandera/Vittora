@@ -108,6 +108,12 @@ struct TransactionDetailView: View {
                                 detailRow(label: String(localized: "Account"), value: accountName)
                             }
                             detailRow(label: String(localized: "Payment Method"), value: transaction.paymentMethod.displayName)
+                            if let gst = transaction.gstAmount {
+                                detailRow(
+                                    label: String(localized: "\(GSTCredits.taxName(for: transaction.currencyCode)) paid"),
+                                    value: CurrencyFormatter.format(gst, currencyCode: transaction.currencyCode)
+                                )
+                            }
                         }
                         .padding(VSpacing.lg)
 

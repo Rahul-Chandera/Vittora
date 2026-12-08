@@ -80,6 +80,15 @@ struct MigrationPlanSchemaTests {
             "SDGroupExpense.currencyCode",
             "SDGroupExpense.exchangeRate",
         ])
+        #expect(added(VittoraSchemaV10.self, VittoraSchemaV11.self) == ["SDTransaction.gstAmount"])
+    }
+
+    /// Nil on every pre-V11 row is what "no GST recorded" means.
+    @Test("the V11 GST column is optional")
+    func gstColumnIsOptional() throws {
+        let entity = try #require(Schema(VittoraSchemaV11.models).entities.first { $0.name == "SDTransaction" })
+        let attribute = try #require(entity.attributes.first { $0.name == "gstAmount" })
+        #expect(attribute.isOptional)
     }
 
     /// The V10 columns read as nil on every pre-V10 row, which is what keeps old groups
@@ -120,7 +129,7 @@ struct MigrationPlanSchemaTests {
     /// carry a default.
     @Test("every attribute in the current schema is CloudKit-safe")
     func currentSchemaIsCloudKitSafe() {
-        for entity in Schema(VittoraSchemaV10.models).entities {
+        for entity in Schema(VittoraSchemaV11.models).entities {
             for attribute in entity.attributes {
                 #expect(
                     attribute.isOptional || attribute.defaultValue != nil,

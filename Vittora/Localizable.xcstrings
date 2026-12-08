@@ -36758,6 +36758,198 @@
           }
         }
       }
+    },
+    "%@ Credits" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créditos de %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ क्रेडिट"
+          }
+        }
+      }
+    },
+    "%@ paid" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pagado"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चुकाया गया %@"
+          }
+        }
+      }
+    },
+    "%@ paid on business expenses, by quarter" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pagado en gastos del negocio, por trimestre"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "व्यावसायिक खर्चों पर चुकाया गया %@, तिमाही के अनुसार"
+          }
+        }
+      }
+    },
+    "%@, %@, %@, %@ %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, %3$@, %4$@ %5$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, %3$@, %4$@ %5$@"
+          }
+        }
+      }
+    },
+    "Add the %@ from the tax invoice when you record a business expense, and it's totalled here by quarter." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade el %@ de la factura fiscal al registrar un gasto del negocio y aquí se sumará por trimestre."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "व्यावसायिक खर्च दर्ज करते समय टैक्स इनवॉइस का %@ जोड़ें, और यहाँ उसका तिमाही योग दिखेगा।"
+          }
+        }
+      }
+    },
+    "Enter the GST as an amount, like 180.00." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduce el GST como importe, por ejemplo 180.00."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जीएसटी को राशि के रूप में लिखें, जैसे 180.00।"
+          }
+        }
+      }
+    },
+    "GST" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GST"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जीएसटी"
+          }
+        }
+      }
+    },
+    "GST can't be more than the expense it's part of." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El GST no puede superar el gasto del que forma parte."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जीएसटी उस खर्च से ज़्यादा नहीं हो सकता जिसका वह हिस्सा है।"
+          }
+        }
+      }
+    },
+    "GST/HST" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GST/HST"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GST/HST"
+          }
+        }
+      }
+    },
+    "No %@ Recorded" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay %@ registrado"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई %@ दर्ज नहीं"
+          }
+        }
+      }
+    },
+    "The %@ on the tax invoice, if this is a business expense you can claim it on. Reports totals it by quarter." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El %@ de la factura fiscal, si es un gasto del negocio por el que puedes reclamarlo. Informes lo suma por trimestre."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "टैक्स इनवॉइस पर लिखा %@, अगर यह ऐसा व्यावसायिक खर्च है जिस पर आप इसे क्लेम कर सकते हैं। रिपोर्ट्स इसे तिमाही के अनुसार जोड़ती है।"
+          }
+        }
+      }
+    },
+    "We couldn't load your %@ credits." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pudimos cargar tus créditos de %@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हम आपके %@ क्रेडिट लोड नहीं कर सके।"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

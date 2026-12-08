@@ -110,6 +110,7 @@ import VittoraCore
             payeeID: transaction.payeeID,
             destinationAccountID: transaction.destinationAccountID,
             recurringRuleID: transaction.recurringRuleID,
+            gstAmount: transaction.gstAmount,
             documentIDs: transaction.documentIDs,
             createdAt: .now,
             updatedAt: .now

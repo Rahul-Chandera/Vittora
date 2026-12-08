@@ -164,10 +164,9 @@ public enum VittoraSchemaV7: VersionedSchema {
 public enum VittoraSchemaV8: VersionedSchema {
     public static let versionIdentifier = Schema.Version(8, 0, 0)
 
-    /// Current version — the only one that references the live changed models.
     public static var models: [any PersistentModel.Type] {
         [
-            SDTransaction.self,
+            VittoraSchemaV10.SDTransaction.self,
             SDAccount.self,
             SDDebt.self,
             SDCategory.self,
@@ -195,7 +194,28 @@ public enum VittoraSchemaV9: VersionedSchema {
 public enum VittoraSchemaV10: VersionedSchema {
     public static let versionIdentifier = Schema.Version(10, 0, 0)
 
-    /// Current version — the only one that references the live split models.
+    public static var models: [any PersistentModel.Type] {
+        [
+            VittoraSchemaV10.SDTransaction.self,
+            SDAccount.self,
+            SDDebt.self,
+            SDCategory.self,
+            SDSavingsGoal.self,
+            SDSplitGroup.self,
+            SDGroupExpense.self,
+            SDInvestment.self,
+        ] + VittoraSchemaModels.sharedBaseline
+    }
+}
+
+/// Schema V11 (GST input credits): adds optional `SDTransaction.gstAmount`, the GST
+/// included in an expense. Purely additive (one new optional Decimal column, no
+/// default required), so the V10→V11 step is a CloudKit-safe lightweight migration.
+/// Pre-V11 rows keep nil, which reads as "no GST recorded".
+public enum VittoraSchemaV11: VersionedSchema {
+    public static let versionIdentifier = Schema.Version(11, 0, 0)
+
+    /// Current version — the only one that references the live models.
     public static var models: [any PersistentModel.Type] {
         [
             SDTransaction.self,
@@ -223,6 +243,7 @@ public enum VittoraMigrationPlan: SchemaMigrationPlan {
             VittoraSchemaV8.self,
             VittoraSchemaV9.self,
             VittoraSchemaV10.self,
+            VittoraSchemaV11.self,
         ]
     }
 
@@ -276,6 +297,10 @@ public enum VittoraMigrationPlan: SchemaMigrationPlan {
             .lightweight(
                 fromVersion: VittoraSchemaV9.self,
                 toVersion: VittoraSchemaV10.self
+            ),
+            .lightweight(
+                fromVersion: VittoraSchemaV10.self,
+                toVersion: VittoraSchemaV11.self
             ),
         ]
     }
