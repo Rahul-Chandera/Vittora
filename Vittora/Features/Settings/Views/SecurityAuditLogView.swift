@@ -53,7 +53,7 @@ struct SecurityAuditLogView: View {
         // (#197's defect, still live here until the audit flake was traced to it).
         .safeAreaPadding(.bottom, 72)
         .navigationTitle(String(localized: "Security audit log"))
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .task { await loadEntries() }

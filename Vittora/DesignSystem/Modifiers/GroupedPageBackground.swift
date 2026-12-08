@@ -35,7 +35,7 @@ extension View {
     /// controls keep the tint they had. A tint on a row does not reach the fill.
     @ViewBuilder
     func vListSelectionTint() -> some View {
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         tint(VColors.rowSelection)
         #else
         self
@@ -46,7 +46,7 @@ extension View {
     /// List's own: apply it to a Group wrapping the List's content.
     @ViewBuilder
     func vListContentTint(_ tint: some ShapeStyle = VColors.primaryOnSurface) -> some View {
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         self.tint(tint)
         #else
         self

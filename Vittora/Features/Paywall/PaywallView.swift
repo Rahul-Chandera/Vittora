@@ -1,6 +1,6 @@
 import SwiftUI
 import StoreKit
-#if os(iOS)
+#if os(iOS) || os(visionOS)
 import UIKit
 #endif
 import VittoraCore
@@ -39,7 +39,7 @@ private struct TallerFormSizing: PresentationSizing {
 /// It used to be gated on the iPad idiom, which gave Duo the cramped default form.
 private struct PaywallSheetSizing: ViewModifier {
     func body(content: Content) -> some View {
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         content.presentationSizing(TallerFormSizing())
         #else
         content
@@ -51,6 +51,7 @@ struct PaywallView: View {
     var milestone: ConversionMilestone?
     @Environment(\.dependencies) private var dependencies
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.purchase) private var purchaseAction
     @State private var isPurchasingPlan = false
     /// Annual is preselected: it carries the trial, and StoreKit's picker defaulted to it.
     @State private var selectedPlan: ProProduct = .annual
@@ -99,7 +100,7 @@ struct PaywallView: View {
             }
             .navigationTitle(String(localized: "Vittora Pro"))
             .toolbar { closeToolbarItem }
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .task { await dependencies.purchaseService.loadProducts() }
@@ -356,7 +357,7 @@ struct PaywallView: View {
                 isCompletingPurchase = false
             }
             do {
-                if try await dependencies.purchaseService.purchase(product) == .purchased {
+                if try await dependencies.purchaseService.purchase(product, using: purchaseAction) == .purchased {
                     dismiss()
                 }
             } catch {

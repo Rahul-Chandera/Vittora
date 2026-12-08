@@ -186,7 +186,7 @@ struct BudgetListView: View {
                     .vListContentTint()
                 }
                 .vListSelectionTint()
-                #if os(iOS)
+                #if os(iOS) || os(visionOS)
                 .listStyle(.insetGrouped)
                 #else
                 .listStyle(.inset)

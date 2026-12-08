@@ -34,7 +34,7 @@ struct CashFlowForecastReportView: View {
         }
         .background(VColors.groupedBackground)
         .navigationTitle(String(localized: "Cash Flow Forecast"))
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .task {

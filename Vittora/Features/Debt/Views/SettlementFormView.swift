@@ -36,7 +36,7 @@ struct SettlementFormView: View {
                                     .foregroundStyle(VColors.placeholderText)
                             )
                                 .vFormField()
-                                #if os(iOS)
+                                #if os(iOS) || os(visionOS)
                                 .keyboardType(.decimalPad)
                                 .textContentType(nil)
                                 #endif
@@ -76,7 +76,7 @@ struct SettlementFormView: View {
             .vListSelectionTint()
             .tint(VColors.textCursor)
             .navigationTitle(String(localized: "Settle Debt"))
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
