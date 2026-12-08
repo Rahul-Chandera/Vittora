@@ -202,7 +202,7 @@ struct SavingsGoalFormView: View {
             .vListSelectionTint()
             .tint(VColors.textCursor)
             .navigationTitle(isEditing ? String(localized: "Edit Goal") : String(localized: "New Goal"))
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
@@ -277,7 +277,7 @@ struct SavingsGoalFormView: View {
             prompt: Text("0").foregroundStyle(VColors.placeholderText)
         )
             .vFormField(inline: true)
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             .keyboardType(.decimalPad)
             .textContentType(nil)
             #endif

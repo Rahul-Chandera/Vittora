@@ -219,7 +219,7 @@ struct RecurringDetailView: View {
             }
         }
         .navigationTitle(String(localized: "Recurring Details"))
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .sheet(isPresented: $showEditSheet) {

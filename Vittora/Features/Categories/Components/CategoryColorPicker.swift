@@ -85,7 +85,7 @@ struct CategoryColorPicker: View {
             .padding(.horizontal, VSpacing.md)
         }
         .navigationTitle(String(localized: "Choose Color"))
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
     }

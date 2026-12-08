@@ -1,7 +1,7 @@
 import SwiftUI
 import VittoraCore
 
-#if os(iOS)
+#if os(iOS) || os(visionOS)
 struct ShareSheet: UIViewControllerRepresentable {
     let items: [Any]
 

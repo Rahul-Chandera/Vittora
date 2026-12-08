@@ -19,7 +19,7 @@ struct TransactionCSVImportView: View {
     let onComplete: () -> Void
 
     @State private var vm: TransactionCSVImportViewModel?
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     @State private var showFilePicker = false
     #endif
 
@@ -33,7 +33,7 @@ struct TransactionCSVImportView: View {
                 }
             }
             .navigationTitle(String(localized: "Import Transactions"))
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
@@ -103,7 +103,7 @@ struct TransactionCSVImportView: View {
                 }
 
                 Section(header: VFormSectionHeader(String(localized: "File"))) {
-                    #if os(iOS)
+                    #if os(iOS) || os(visionOS)
                     Button(String(localized: "Choose File")) {
                         showFilePicker = true
                     }

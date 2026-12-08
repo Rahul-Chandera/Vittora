@@ -27,7 +27,7 @@ struct BatchReceiptScanView: View {
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, VSpacing.lg)
 
-                #if os(iOS)
+                #if os(iOS) || os(visionOS)
                 PhotosPicker(
                     selection: $selectedItems,
                     maxSelectionCount: 10,
@@ -72,7 +72,7 @@ struct BatchReceiptScanView: View {
             }
             .padding(.top, VSpacing.lg)
             .navigationTitle(String(localized: "Batch Scan"))
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
@@ -82,7 +82,7 @@ struct BatchReceiptScanView: View {
                     .vDialogCancelButton()
                 }
                 .vDialogToolbarItem()
-                #if os(iOS)
+                #if os(iOS) || os(visionOS)
                 ToolbarItem(placement: .confirmationAction) {
                     Button(String(localized: "Scan")) {
                         Task { await processSelectedPhotos() }
@@ -130,7 +130,7 @@ struct BatchReceiptScanView: View {
         }
     }
 
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     private func processSelectedPhotos() async {
         isProcessing = true
         attachedCount = 0

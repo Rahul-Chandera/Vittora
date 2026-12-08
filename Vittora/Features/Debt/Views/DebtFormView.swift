@@ -62,7 +62,7 @@ struct DebtFormView: View {
                                         .foregroundStyle(VColors.placeholderText)
                                 )
                                     .vFormField()
-                                    #if os(iOS)
+                                    #if os(iOS) || os(visionOS)
                                     .keyboardType(.decimalPad)
                                     .textContentType(nil)
                                     #endif
@@ -109,7 +109,7 @@ struct DebtFormView: View {
             .vListSelectionTint()
             .tint(VColors.textCursor)
             .navigationTitle(String(localized: "Add Debt"))
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {

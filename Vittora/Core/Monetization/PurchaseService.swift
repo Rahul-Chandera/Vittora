@@ -1,5 +1,6 @@
 import Foundation
 import StoreKit
+import SwiftUI
 
 nonisolated enum PurchaseOutcome: Sendable, Equatable {
     case purchased
@@ -43,7 +44,7 @@ final class PurchaseService {
     func start() {
         guard updatesTask == nil else { return }
         updatesTask = Task { [weak self] in
-            for await update in Transaction.updates {
+            for await update in StoreKit.Transaction.updates {
                 await self?.handle(update)
             }
         }
@@ -108,9 +109,11 @@ final class PurchaseService {
     /// to apply offer codes, promotional offers and win-back offers on its own, and owning
     /// the paywall means nothing does now. None are configured today, so nothing is broken —
     /// but a new one will silently do nothing until it is passed here as a PurchaseOption.
+    /// Takes the view's `@Environment(\.purchase)` action: visionOS has no `product.purchase()`,
+    /// and the action anchors the confirmation sheet to the right scene on every platform.
     @discardableResult
-    func purchase(_ product: Product) async throws -> PurchaseOutcome {
-        let result = try await product.purchase()
+    func purchase(_ product: Product, using purchaseAction: PurchaseAction) async throws -> PurchaseOutcome {
+        let result = try await purchaseAction(product)
         switch result {
         case .success(let verification):
             guard case .verified(let transaction) = verification else {
@@ -139,7 +142,7 @@ final class PurchaseService {
         await refreshEntitlement()
     }
 
-    private func handle(_ update: VerificationResult<Transaction>) async {
+    private func handle(_ update: VerificationResult<StoreKit.Transaction>) async {
         guard case .verified(let transaction) = update else {
             if case .unverified(let transaction, _) = update { await transaction.finish() }
             return

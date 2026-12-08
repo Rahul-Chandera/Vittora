@@ -33,7 +33,7 @@ struct AddGroupExpenseView: View {
                         HStack {
                             TextField(String(localized: "Amount"), text: Bindable(vm).amountString, prompt: Text(String(localized: "Amount")).foregroundStyle(VColors.placeholderText))
                                 .vFormField()
-                                #if os(iOS)
+                                #if os(iOS) || os(visionOS)
                                 .keyboardType(.decimalPad)
                                 .textContentType(nil)
                                 #endif
@@ -119,7 +119,7 @@ struct AddGroupExpenseView: View {
             .vListSelectionTint()
             .tint(VColors.textCursor)
             .navigationTitle(String(localized: "Add Expense"))
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
@@ -197,7 +197,7 @@ private struct AllocationRow: View {
                         TextField("", text: $row.inputValue, prompt: Text("0").foregroundStyle(VColors.placeholderText))
                             .vFormField(inline: true)
                             .accessibilityLabel(String(localized: "Percentage share"))
-                            #if os(iOS)
+                            #if os(iOS) || os(visionOS)
                             .keyboardType(.decimalPad)
                             .textContentType(nil)
                             #endif
@@ -210,7 +210,7 @@ private struct AllocationRow: View {
                         TextField("", text: $row.inputValue, prompt: Text("0.00").foregroundStyle(VColors.placeholderText))
                             .vFormField(inline: true)
                             .accessibilityLabel(String(localized: "Exact amount"))
-                            #if os(iOS)
+                            #if os(iOS) || os(visionOS)
                             .keyboardType(.decimalPad)
                             .textContentType(nil)
                             #endif
@@ -221,7 +221,7 @@ private struct AllocationRow: View {
                         TextField("", text: $row.inputValue, prompt: Text("1").foregroundStyle(VColors.placeholderText))
                             .vFormField(inline: true)
                             .accessibilityLabel(String(localized: "Shares"))
-                            #if os(iOS)
+                            #if os(iOS) || os(visionOS)
                             .keyboardType(.decimalPad)
                             .textContentType(nil)
                             #endif

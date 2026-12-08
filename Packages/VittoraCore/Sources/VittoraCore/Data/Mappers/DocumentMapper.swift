@@ -150,7 +150,7 @@ public final class EncryptedDocumentStorageService: DocumentStorageServiceProtoc
     }
 
     private func writeEncryptedData(_ data: Data, to url: URL) throws {
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         try data.write(to: url, options: [.atomic, .completeFileProtection])
         try fileManager.setAttributes(
             [.protectionKey: FileProtectionType.complete],
