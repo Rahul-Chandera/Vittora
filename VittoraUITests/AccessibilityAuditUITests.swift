@@ -318,9 +318,14 @@ final class AccessibilityAuditUITests: XCTestCase {
                 navigationTitle: surface.2
             )
             try performCoreFlowAudit()
-            // A tap on a toolbar button can be dropped right after the push settles; retry once.
-            UITestSupport.tapUntilAppears(app.buttons[surface.3], destination: app.navigationBars[surface.4], timeout: 10)
-            XCTAssertTrue(app.navigationBars[surface.4].waitForExistence(timeout: 10))
+            // The toolbar "+" can drop the first tap after an audit: on CI (runs
+            // 47816521120, 47900353127) the tap hit its centre and the glyph
+            // highlighted, but the Liquid Glass press never started and no sheet
+            // followed. tapUntilAppears re-taps only while the button is still
+            // hittable, i.e. no sheet is covering it.
+            let form = app.navigationBars[surface.4]
+            UITestSupport.tapUntilAppears(app.buttons[surface.3], destination: form, timeout: 10)
+            XCTAssertTrue(form.waitForExistence(timeout: 10))
             try performCoreFlowAudit()
             app.terminate()
         }
