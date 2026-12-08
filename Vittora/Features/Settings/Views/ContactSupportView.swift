@@ -1,6 +1,6 @@
 import SwiftUI
 import VittoraCore
-#if os(iOS)
+#if os(iOS) || os(visionOS)
 import UIKit
 #if canImport(MessageUI)
 import MessageUI
@@ -50,7 +50,7 @@ enum DiagnosticSnapshotBuilder {
             lastSyncResult = "enabled (never synced)"
         }
 
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         let osName = "iOS"
         #elseif os(macOS)
         let osName = "macOS"
@@ -212,7 +212,7 @@ struct ContactSupportView: View {
         }
         .vListSelectionTint()
         .navigationTitle(String(localized: "Contact Support"))
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .task { await reloadPayload() }
@@ -237,7 +237,7 @@ struct ContactSupportView: View {
         .alert(String(localized: "Recent Errors Cleared"), isPresented: $showClearedAlert) {
             Button(String(localized: "OK"), role: .cancel) {}
         }
-        #if canImport(MessageUI) && os(iOS)
+        #if canImport(MessageUI) && (os(iOS) || os(visionOS))
         .sheet(isPresented: $showMailComposer) {
             SupportMailComposeView(
                 recipient: DiagnosticPayload.supportEmail,
@@ -260,7 +260,7 @@ struct ContactSupportView: View {
     }
 
     private func sendSupportEmail() {
-        #if canImport(MessageUI) && os(iOS)
+        #if canImport(MessageUI) && (os(iOS) || os(visionOS))
         if MFMailComposeViewController.canSendMail() {
             showMailComposer = true
             return
@@ -289,7 +289,7 @@ struct ContactSupportView: View {
     }
 
     private func copyPayloadToClipboard() {
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         UIPasteboard.general.string = payloadText
         #elseif os(macOS)
         NSPasteboard.general.clearContents()
@@ -326,7 +326,7 @@ struct ContactSupportView: View {
     }
 }
 
-#if canImport(MessageUI) && os(iOS)
+#if canImport(MessageUI) && (os(iOS) || os(visionOS))
 private struct SupportMailComposeView: UIViewControllerRepresentable {
     let recipient: String
     let subject: String

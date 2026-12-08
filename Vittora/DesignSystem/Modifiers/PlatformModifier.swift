@@ -101,7 +101,7 @@ extension View {
                 .font(VTypography.title3)
                 .foregroundColor(VColors.textPrimary)
 
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             Text(verbatim: "Running on iOS")
                 .font(VTypography.body)
                 .foregroundColor(VColors.textSecondary)

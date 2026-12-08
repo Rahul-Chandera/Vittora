@@ -1,7 +1,7 @@
 import Foundation
 import SwiftUI
 import VittoraCore
-#if os(iOS)
+#if os(iOS) || os(visionOS)
 import WidgetKit
 #endif
 
@@ -24,7 +24,7 @@ final class SettingsViewModel {
                 defaults.set(newValue, forKey: AppUserDefaults.StandardKey.currencyCode)
                 // Mirror for widget/extension processes (do not move primary storage).
                 AppUserDefaults.mirrorCurrencyCodeToAppGroup()
-                #if os(iOS)
+                #if os(iOS) || os(visionOS)
                 WidgetCenter.shared.reloadAllTimelines()
                 #endif
             }
@@ -63,7 +63,7 @@ final class SettingsViewModel {
                 // app keeps drawing the previous accent until relaunch.
                 ThemeState.shared.accent = newValue
                 AppUserDefaults.mirrorAccentColorToAppGroup()
-                #if os(iOS)
+                #if os(iOS) || os(visionOS)
                 WidgetCenter.shared.reloadAllTimelines()
                 #endif
             }

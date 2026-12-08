@@ -129,7 +129,7 @@ struct SplitGroupFormView: View {
             .vListSelectionTint()
             .tint(VColors.textCursor)
             .navigationTitle(navigationTitle)
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {

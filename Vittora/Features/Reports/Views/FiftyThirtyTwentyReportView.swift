@@ -38,7 +38,7 @@ struct FiftyThirtyTwentyReportView: View {
         }
         .background(VColors.groupedBackground)
         .navigationTitle(String(localized: "50/30/20"))
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .task {

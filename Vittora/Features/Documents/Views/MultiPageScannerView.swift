@@ -1,6 +1,6 @@
 import SwiftUI
 import VittoraCore
-#if os(iOS)
+#if os(iOS) || os(visionOS)
 import VisionKit
 #endif
 
@@ -23,7 +23,7 @@ struct MultiPageScannerView: View {
 
     var body: some View {
         ZStack {
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             iOSContent
             #else
             macFallbackContent
@@ -36,7 +36,7 @@ struct MultiPageScannerView: View {
         .errorAlert(message: $error)
     }
 
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     @ViewBuilder
     private var iOSContent: some View {
         // The document camera needs a real camera. Without this guard the sheet
@@ -71,7 +71,7 @@ struct MultiPageScannerView: View {
     }
     #endif
 
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     @MainActor
     private func process(pages: [CGImage]) async {
         isProcessing = true
@@ -109,7 +109,7 @@ struct MultiPageScannerView: View {
 
 // MARK: - iOS document camera wrapper
 
-#if os(iOS)
+#if os(iOS) || os(visionOS)
 import CoreGraphics
 import UIKit
 

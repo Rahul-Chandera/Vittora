@@ -137,7 +137,7 @@ struct QuickEntryView: View {
                             .tint(VColors.primary)
                     }
                 }
-                #if os(iOS)
+                #if os(iOS) || os(visionOS)
                 .navigationBarTitleDisplayMode(.inline)
                 #endif
                 .toolbar {

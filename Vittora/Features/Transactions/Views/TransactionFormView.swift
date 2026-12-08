@@ -105,7 +105,7 @@ struct TransactionFormView: View {
                 .navigationTitle(transactionID != nil
                     ? String(localized: "Edit Transaction")
                     : String(localized: "New Transaction"))
-                #if os(iOS)
+                #if os(iOS) || os(visionOS)
                 .navigationBarTitleDisplayMode(.inline)
                 #endif
                 .toolbar {

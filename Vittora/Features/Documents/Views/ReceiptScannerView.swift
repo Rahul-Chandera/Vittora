@@ -13,7 +13,7 @@ struct ReceiptScannerView: View {
 
     var body: some View {
         ZStack {
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             iOSScannerContent
             #else
             macFallbackContent
@@ -38,7 +38,7 @@ struct ReceiptScannerView: View {
         }
     }
 
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     @ViewBuilder
     private var iOSScannerContent: some View {
         if let vm = scannerVM {
@@ -95,7 +95,7 @@ struct ReceiptScannerView: View {
 
 // MARK: - iOS DataScanner wrapper
 
-#if os(iOS)
+#if os(iOS) || os(visionOS)
 import UIKit
 import VisionKit
 import CoreGraphics

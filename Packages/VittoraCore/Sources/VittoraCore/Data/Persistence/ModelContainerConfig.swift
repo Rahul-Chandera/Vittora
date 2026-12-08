@@ -142,7 +142,7 @@ public enum ModelContainerConfig {
             for url in urls {
                 guard fm.fileExists(atPath: url.path) else { continue }
                 do {
-                    #if os(iOS)
+                    #if os(iOS) || os(visionOS)
                     // .completeUnlessOpen: encrypted when closed, accessible
                     // while the store is open (needed for background CloudKit sync).
                     try fm.setAttributes(
