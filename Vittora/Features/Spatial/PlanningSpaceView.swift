@@ -33,6 +33,9 @@ struct PlanningSpaceView: View {
             }
         }
         .task(id: appState.refreshVersion(for: .savings)) { await load() }
+        // Kept in step however the space closes: the button, the lock, or the Digital Crown.
+        .onAppear { appState.isPlanningSpaceOpen = true }
+        .onDisappear { appState.isPlanningSpaceOpen = false }
         // A space surrounds the user, so a lock notice cannot stand in for it the way it
         // does in a window: the space closes and the figures go with it.
         .onChange(of: hidesFigures, initial: true) { _, hides in
@@ -156,13 +159,25 @@ struct PlanningSpaceView: View {
 
 /// Opens the planning space from the Savings screen.
 struct EnterPlanningSpaceButton: View {
+    @Environment(AppState.self) private var appState
     @Environment(\.openImmersiveSpace) private var openImmersiveSpace
+    @Environment(\.dismissImmersiveSpace) private var dismissImmersiveSpace
 
     var body: some View {
         Button {
-            Task { await openImmersiveSpace(id: PlanningSpaceView.sceneID) }
+            Task {
+                if appState.isPlanningSpaceOpen {
+                    await dismissImmersiveSpace()
+                } else {
+                    await openImmersiveSpace(id: PlanningSpaceView.sceneID)
+                }
+            }
         } label: {
-            Label(String(localized: "Planning Space"), systemImage: "visionpro")
+            if appState.isPlanningSpaceOpen {
+                Label(String(localized: "Exit Planning Space"), systemImage: "xmark")
+            } else {
+                Label(String(localized: "Planning Space"), systemImage: "visionpro")
+            }
         }
         .accessibilityIdentifier("savings-planning-space")
     }

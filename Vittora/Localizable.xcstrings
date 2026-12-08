@@ -36806,6 +36806,22 @@
           }
         }
       }
+    },
+    "Exit Planning Space" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salir del espacio de planificación"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "योजना स्पेस से बाहर निकलें"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"
