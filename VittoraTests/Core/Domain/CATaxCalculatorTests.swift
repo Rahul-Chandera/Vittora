@@ -224,7 +224,7 @@ struct CATaxCalculatorTests {
         var p = profile(income: 60_000)
         p.financialYear = "2031"
         let estimate = calculator.calculate(profile: p)
-        #expect(estimate.ruleSetID == "CA_TY2026_ON")
+        #expect(estimate.ruleSetID == "CA_TY2027_ON")
         #expect(estimate.warnings.contains { $0.contains("not held") })
     }
 
