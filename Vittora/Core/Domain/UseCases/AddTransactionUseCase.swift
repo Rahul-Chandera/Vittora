@@ -30,7 +30,8 @@ struct AddTransactionUseCase: Sendable {
         tags: [String],
         paymentMethod: PaymentMethod,
         currencyCode: String,
-        categorySuggestion: CategorySuggestion? = nil
+        categorySuggestion: CategorySuggestion? = nil,
+        gstAmount: Decimal? = nil
     ) async throws -> TransactionEntity {
         // Validate amount is positive
         guard amount > 0 else {
@@ -66,7 +67,8 @@ struct AddTransactionUseCase: Sendable {
             categoryID: categoryID,
             accountID: accountID,
             payeeID: payeeID,
-            categorySuggestion: categorySuggestion
+            categorySuggestion: categorySuggestion,
+            gstAmount: gstAmount
         )
 
         // Insert the transaction and adjust the account balance atomically.

@@ -1,6 +1,6 @@
 # Vittora SwiftData Schema Map
 
-Current schema version: **`VittoraSchemaV10`** (baseline **`VittoraSchemaV1`**) in `Packages/VittoraCore/Sources/VittoraCore/Data/Persistence/VittoraMigrationPlan.swift`.
+Current schema version: **`VittoraSchemaV11`** (baseline **`VittoraSchemaV1`**) in `Packages/VittoraCore/Sources/VittoraCore/Data/Persistence/VittoraMigrationPlan.swift`.
 
 ## Schema Versions
 
@@ -52,6 +52,11 @@ Current schema version: **`VittoraSchemaV10`** (baseline **`VittoraSchemaV1`**) 
   reads as "the app's main currency" for a group and "the group's currency" for an
   expense — exactly how they behaved before. An app older than V10 syncing a
   converted expense ignores its currency and shows the paid amount unconverted.
+- **V11** — GST input credits: adds optional `SDTransaction.gstAmount`, the GST (or
+  GST/HST) included in an expense as printed on its tax invoice. Part of `amount`,
+  never added to it. Additive only; the V10→V11 step is `.lightweight`. Pre-V11 rows
+  keep `nil` ("no GST recorded"). Changing the live `SDTransaction` froze its V8–V10
+  shape as `VittoraSchemaV10.SDTransaction` and repointed V8, V9 and V10 at it.
 
 > **Merge-order versioning (resolved):** A3 (`transferDirection`) merged into
 > `refactoring` first and kept V3; A7 (`openingBalance`) rebased onto that tip and
@@ -70,7 +75,8 @@ a real schema diff at each step.
 | V1 | `VittoraSchemaV1.SDTransaction` | No `transferPairID` / `transferDirection` |
 | V2 | `VittoraSchemaV2.SDTransaction` | Adds `transferPairID` |
 | V3–V7 | `VittoraSchemaV7.SDTransaction` | Adds `transferDirection`; shape held steady through V7 |
-| V8+ | `SDTransaction` (live) | Adds `categorySuggestionRawValue` |
+| V8–V10 | `VittoraSchemaV10.SDTransaction` | Adds `categorySuggestionRawValue` |
+| V11+ | `SDTransaction` (live) | Adds `gstAmount` |
 
 | Version | Split types | Notes |
 |---------|-------------|-------|
@@ -98,8 +104,10 @@ its rows with `categorySuggestion == nil` and round-trips all three states; and
 `onDiskStoreMigratesV1ToV8` walks every stage end to end, which is what catches a
 mis-repointed intermediate version. `onDiskStoreMigratesV9ToV10` asserts split rows
 survive with nil currency columns and that a converted expense round-trips.
+`onDiskStoreMigratesV10ToV11` asserts transactions survive with `gstAmount == nil` and
+that an expense with GST round-trips.
 
-## Registered Models (current / V10)
+## Registered Models (current / V11)
 
 - `SDTransaction`
 - `SDAccount`

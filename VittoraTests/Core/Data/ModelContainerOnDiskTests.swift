@@ -164,9 +164,10 @@ struct ModelContainerOnDiskTests {
         // the pre-V8 shape into `VittoraSchemaV7.SDTransaction`, V4 registers the
         // snapshot instead and inserting a live row here aborts the process with
         // "Failed to cast model VittoraCore.SDTransaction". The assertions below are
-        // unchanged — only the schema the store is opened at.
+        // unchanged — only the schema the store is opened at. V11 froze the V8 shape the
+        // same way, so this opens the container's own schema rather than a numbered one.
         do {
-            let schema = Schema(VittoraSchemaV8.models)
+            let schema = Schema(ModelContainerConfig.allModels)
             let config = ModelConfiguration(schema: schema, url: storeURL, cloudKitDatabase: .none)
             let container = try ModelContainer(
                 for: schema,
@@ -186,7 +187,7 @@ struct ModelContainerOnDiskTests {
             try ctx.save()
         }
 
-        let schema = Schema(VittoraSchemaV8.models)
+        let schema = Schema(ModelContainerConfig.allModels)
         let config = ModelConfiguration(schema: schema, url: storeURL, cloudKitDatabase: .none)
         let container = try ModelContainer(
             for: schema,
@@ -567,7 +568,7 @@ struct ModelContainerOnDiskTests {
             configurations: [config]
         )
         let context = ModelContext(container)
-        let rows = try context.fetch(FetchDescriptor<SDTransaction>())
+        let rows = try context.fetch(FetchDescriptor<VittoraSchemaV10.SDTransaction>())
         #expect(rows.count == 1)
 
         let migrated = try #require(rows.first { $0.id == legacyID })
@@ -588,17 +589,17 @@ struct ModelContainerOnDiskTests {
         let silentID = UUID()
         let otherCategoryID = UUID()
 
-        context.insert(SDTransaction(
+        context.insert(VittoraSchemaV10.SDTransaction(
             id: acceptedID, amount: 10, categoryID: suggestedID,
             accountID: accountID, categorySuggestion: .suggested(suggestedID),
             externalID: UUID().uuidString
         ))
-        context.insert(SDTransaction(
+        context.insert(VittoraSchemaV10.SDTransaction(
             id: overriddenID, amount: 20, categoryID: otherCategoryID,
             accountID: accountID, categorySuggestion: .suggested(suggestedID),
             externalID: UUID().uuidString
         ))
-        context.insert(SDTransaction(
+        context.insert(VittoraSchemaV10.SDTransaction(
             id: silentID, amount: 30, categoryID: otherCategoryID,
             accountID: accountID, categorySuggestion: .noSuggestion,
             externalID: UUID().uuidString
@@ -612,7 +613,7 @@ struct ModelContainerOnDiskTests {
             configurations: [config]
         )
         let reloadContext = ModelContext(reopened)
-        let reloaded = try reloadContext.fetch(FetchDescriptor<SDTransaction>())
+        let reloaded = try reloadContext.fetch(FetchDescriptor<VittoraSchemaV10.SDTransaction>())
         #expect(reloaded.count == 4)
 
         let accepted = try #require(reloaded.first { $0.id == acceptedID })
@@ -679,7 +680,7 @@ struct ModelContainerOnDiskTests {
         )
         let ctx = ModelContext(container)
         let migrated = try #require(
-            try ctx.fetch(FetchDescriptor<SDTransaction>()).first { $0.id == txID }
+            try ctx.fetch(FetchDescriptor<VittoraSchemaV10.SDTransaction>()).first { $0.id == txID }
         )
 
         #expect(migrated.amount == amount)
@@ -759,5 +760,57 @@ struct ModelContainerOnDiskTests {
         #expect(reloaded.currencyCode == "JPY")
         #expect(reloaded.exchangeRate == Decimal(string: "0.0062"))
         #expect(try reopened.fetch(FetchDescriptor<SDSplitGroup>()).first?.currencyCode == "EUR")
+    }
+
+    /// V10→V11 (GST input credits). A populated V10 store keeps its transactions, which
+    /// read as "no GST recorded"; then an expense with GST round-trips through a reopen.
+    @Test("on-disk V10 store migrates to V11 leaving transactions without GST")
+    func onDiskStoreMigratesV10ToV11() throws {
+        let dir = URL(fileURLWithPath: NSTemporaryDirectory())
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let storeURL = dir.appendingPathComponent("vittora-v10-to-v11.store")
+
+        let legacyID = UUID()
+        let accountID = UUID()
+        let legacyAmount = Decimal(string: "1180.00") ?? 0
+
+        // Phase 1: a populated store at V10, opened WITHOUT the migration plan.
+        do {
+            let schema = Schema(VittoraSchemaV10.models)
+            let config = ModelConfiguration(schema: schema, url: storeURL, cloudKitDatabase: .none)
+            let context = ModelContext(try ModelContainer(for: schema, configurations: [config]))
+            context.insert(VittoraSchemaV10.SDTransaction(
+                id: legacyID, amount: legacyAmount, note: "pre-V11 row", accountID: accountID,
+                categorySuggestion: .noSuggestion
+            ))
+            try context.save()
+        }
+
+        // Phase 2: reopen at V11 — the lightweight V10→V11 stage runs on open.
+        let schema = Schema(VittoraSchemaV11.models)
+        let config = ModelConfiguration(schema: schema, url: storeURL, cloudKitDatabase: .none)
+        let context = ModelContext(try ModelContainer(
+            for: schema, migrationPlan: VittoraMigrationPlan.self, configurations: [config]
+        ))
+        let legacy = try #require(try context.fetch(FetchDescriptor<SDTransaction>()).first { $0.id == legacyID })
+        #expect(legacy.amount == legacyAmount)
+        #expect(legacy.note == "pre-V11 row")
+        #expect(legacy.accountID == accountID)
+        #expect(legacy.categorySuggestion == .noSuggestion)
+        #expect(legacy.gstAmount == nil)
+
+        // Phase 3: an expense with GST survives a reopen.
+        let withGSTID = UUID()
+        context.insert(SDTransaction(id: withGSTID, amount: legacyAmount, accountID: accountID, gstAmount: 180))
+        try context.save()
+
+        let reopened = ModelContext(try ModelContainer(
+            for: schema, migrationPlan: VittoraMigrationPlan.self, configurations: [config]
+        ))
+        let rows = try reopened.fetch(FetchDescriptor<SDTransaction>())
+        #expect(rows.first { $0.id == withGSTID }?.gstAmount == 180)
+        #expect(rows.first { $0.id == legacyID }?.gstAmount == nil)
     }
 }

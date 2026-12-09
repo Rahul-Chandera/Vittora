@@ -432,6 +432,28 @@ struct TransactionFormView: View {
             formSectionHeader(String(localized: "Date & Payment"))
         }
 
+        if vm.showsGSTField {
+            Section {
+                TextField(
+                    String(localized: "\(vm.gstTaxName) paid"),
+                    text: Bindable(vm).gstAmountString,
+                    prompt: Text(String(localized: "Optional")).foregroundStyle(VColors.placeholderText)
+                )
+                .vFormField()
+                #if os(iOS)
+                .keyboardType(.decimalPad)
+                #endif
+                .accessibilityIdentifier("transaction-gst-field")
+            } header: {
+                formSectionHeader(vm.gstTaxName)
+            } footer: {
+                // Explicit colour: the system footer grey only nearly passes the contrast audit.
+                Text(vm.gstValidationMessage
+                    ?? String(localized: "The \(vm.gstTaxName) on the tax invoice, if this is a business expense you can claim it on. Reports totals it by quarter."))
+                    .foregroundStyle(VColors.textSecondary)
+            }
+        }
+
         Section {
             TextField(String(localized: "Notes"), text: Bindable(vm).note, prompt: Text(String(localized: "Notes")).foregroundStyle(VColors.placeholderText), axis: .vertical)
                 .vFormField()

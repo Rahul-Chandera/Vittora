@@ -20,6 +20,7 @@ public enum TransactionMapper {
             transferPairID: model.transferPairID,
             transferDirection: model.transferDirection,
             categorySuggestion: model.categorySuggestion,
+            gstAmount: model.gstAmount,
             documentIDs: [],
             // Rows created before import existed hold a random UUID here;
             // harmless, since import IDs are prefixed and never collide.
@@ -44,6 +45,7 @@ public enum TransactionMapper {
         model.recurringRuleID = entity.recurringRuleID
         model.transferPairID = entity.transferPairID
         model.transferDirection = entity.transferDirection
+        model.gstAmount = entity.gstAmount
         // categorySuggestion is deliberately write-once at creation and is NOT
         // updated here. It records what the categorizer proposed when the row was
         // first entered; an edit that re-categorises the row is precisely the
