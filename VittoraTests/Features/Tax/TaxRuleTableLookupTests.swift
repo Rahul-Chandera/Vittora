@@ -56,7 +56,7 @@ struct TaxRuleTableLookupTests {
     func unparseableYearFallsBackToLatest() {
         let profile = TaxProfile(country: .unitedStates, financialYear: "not-a-year")
         #expect(USTaxCalculator.supportedTaxYear(for: profile) == USTaxRuleTable.latestTaxYear)
-        #expect(USTaxRuleTable.latestTaxYear == 2026)
+        #expect(USTaxRuleTable.latestTaxYear == 2027)
     }
 
     // MARK: - India
