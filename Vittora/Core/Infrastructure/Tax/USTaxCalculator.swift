@@ -209,7 +209,7 @@ struct USTaxCalculator: TaxCalculatorProtocol {
     }
 
     nonisolated private static let rulesLastUpdated: Date = {
-        Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 10, day: 3)) ?? .distantPast
+        Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 12, day: 7)) ?? .distantPast
     }()
 
     /// Contributions that reduce federal taxable income, each capped at its

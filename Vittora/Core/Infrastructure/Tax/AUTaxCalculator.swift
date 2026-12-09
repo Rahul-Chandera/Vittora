@@ -27,8 +27,8 @@ nonisolated struct AUTaxCalculator: TaxCalculatorProtocol {
     nonisolated static let rulesLastUpdated: Date = {
         var components = DateComponents()
         components.year = 2026
-        components.month = 10
-        components.day = 3
+        components.month = 12
+        components.day = 8
         return Calendar(identifier: .gregorian).date(from: components) ?? .distantPast
     }()
 
@@ -121,6 +121,9 @@ nonisolated struct AUTaxCalculator: TaxCalculatorProtocol {
         }
         if !AUTaxRuleTable.supportedYears.contains(Self.requestedTaxYear(for: profile)) {
             warnings.append(String(localized: "Figures for the year you selected are not held. The nearest year Vittora has was used instead."))
+        }
+        if rules.indexedFiguresPending {
+            warnings.append(String(localized: "The tax rates for this year are final, but its Medicare levy thresholds, surcharge tiers and concessional super cap aren't published yet. Last year's are used until they are."))
         }
 
         let exclusions: [String] = [
