@@ -35848,18 +35848,18 @@
         }
       }
     },
-    "Bank statement (CSV)" : {
+    "Bank statement (CSV or Excel)" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estado de cuenta bancario (CSV)"
+            "value" : "Estado de cuenta bancario (CSV o Excel)"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "बैंक स्टेटमेंट (CSV)"
+            "value" : "बैंक स्टेटमेंट (CSV या Excel)"
           }
         }
       }
@@ -36820,6 +36820,102 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "≈ %@"
+          }
+        }
+      }
+    },
+    "Bank statement (PDF)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estado de cuenta bancario (PDF)"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बैंक स्टेटमेंट (PDF)"
+          }
+        }
+      }
+    },
+    "Vittora couldn't read this older Excel file (.xls). If it has a password, or it's from Excel 95 or earlier, open it in Numbers or Excel and save it as .xlsx or CSV, or download the statement as a PDF." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vittora no pudo leer este archivo de Excel antiguo (.xls). Si tiene contraseña o es de Excel 95 o anterior, ábrelo en Numbers o Excel y guárdalo como .xlsx o CSV, o descarga el estado de cuenta en PDF."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vittora यह पुरानी Excel फ़ाइल (.xls) नहीं पढ़ सका। अगर इस पर पासवर्ड है या यह Excel 95 या उससे पहले की है, तो इसे Numbers या Excel में खोलकर .xlsx या CSV के रूप में सेव करें, या स्टेटमेंट PDF में डाउनलोड करें।"
+          }
+        }
+      }
+    },
+    "This PDF is password protected. Enter its password to read it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este PDF está protegido con contraseña. Introduce la contraseña para leerlo."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह PDF पासवर्ड से सुरक्षित है। इसे पढ़ने के लिए इसका पासवर्ड डालें।"
+          }
+        }
+      }
+    },
+    "That password didn't open the PDF. Banks often build it from your name, date of birth or customer ID; the email the statement came with usually says how." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa contraseña no abrió el PDF. Los bancos suelen formarla con tu nombre, fecha de nacimiento o número de cliente; el correo con el que llegó el estado de cuenta suele explicar cómo."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस पासवर्ड से PDF नहीं खुली। बैंक अक्सर इसे आपके नाम, जन्मतिथि या कस्टमर ID से बनाते हैं; स्टेटमेंट वाले ईमेल में आमतौर पर इसका तरीका लिखा होता है।"
+          }
+        }
+      }
+    },
+    "PDF password" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contraseña del PDF"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF पासवर्ड"
+          }
+        }
+      }
+    },
+    "Open PDF" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir PDF"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF खोलें"
           }
         }
       }
