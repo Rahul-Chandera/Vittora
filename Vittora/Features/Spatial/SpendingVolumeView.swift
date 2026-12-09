@@ -28,9 +28,10 @@ struct SpendingVolumeView: View {
                     )
                 } else {
                     chart(breakdowns)
-                        // Rebuilt from scratch when the data changes: there are at most
-                        // eight bars, so diffing entities would buy nothing.
-                        .id(breakdowns.map(\.id))
+                        // Rebuilt from scratch when a category or its amount changes (bar
+                        // heights are set once, in make): at most eight bars, so diffing
+                        // entities would buy nothing.
+                        .id(breakdowns.map { "\($0.id)|\($0.amount)" })
                 }
             } else {
                 ProgressView()
