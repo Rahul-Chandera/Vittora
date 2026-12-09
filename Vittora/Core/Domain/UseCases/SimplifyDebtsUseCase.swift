@@ -12,7 +12,7 @@ struct SimplifyDebtsUseCase: Sendable {
 
         for expense in expenses {
             let payerID = expense.paidByMemberID
-            for share in expense.shares {
+            for share in expense.sharesInGroupCurrency {
                 if share.memberID == payerID { continue }
                 netBalances[share.memberID, default: 0] -= share.amount
                 netBalances[payerID, default: 0] += share.amount

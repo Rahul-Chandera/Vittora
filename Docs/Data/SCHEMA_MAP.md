@@ -1,6 +1,6 @@
 # Vittora SwiftData Schema Map
 
-Current schema version: **`VittoraSchemaV8`** (baseline **`VittoraSchemaV1`**) in `Packages/VittoraCore/Sources/VittoraCore/Data/Persistence/VittoraMigrationPlan.swift`.
+Current schema version: **`VittoraSchemaV10`** (baseline **`VittoraSchemaV1`**) in `Packages/VittoraCore/Sources/VittoraCore/Data/Persistence/VittoraMigrationPlan.swift`.
 
 ## Schema Versions
 
@@ -43,6 +43,16 @@ Current schema version: **`VittoraSchemaV8`** (baseline **`VittoraSchemaV1`**) i
   deliberately does not touch it, so a later re-categorisation preserves the
   original proposal (which is exactly the override signal).
 
+- **V9** — adds the `SDInvestment` entity and changes no existing one, so V8 may
+  keep aliasing the live classes. The V8→V9 step is `.lightweight`.
+- **V10** — multi-currency splits (M2.1.8): adds optional `SDSplitGroup.currencyCode`
+  (the settlement currency) and `SDGroupExpense.currencyCode` / `exchangeRate` (the
+  currency paid in, and group-currency units per one unit of it, fixed at entry).
+  Additive only; the V9→V10 step is `.lightweight`. Pre-V10 rows keep `nil`, which
+  reads as "the app's main currency" for a group and "the group's currency" for an
+  expense — exactly how they behaved before. An app older than V10 syncing a
+  converted expense ignores its currency and shows the paid amount unconverted.
+
 > **Merge-order versioning (resolved):** A3 (`transferDirection`) merged into
 > `refactoring` first and kept V3; A7 (`openingBalance`) rebased onto that tip and
 > took V4. The two additive changes are independent (V3 → `SDTransaction`, V4 →
@@ -61,6 +71,11 @@ a real schema diff at each step.
 | V2 | `VittoraSchemaV2.SDTransaction` | Adds `transferPairID` |
 | V3–V7 | `VittoraSchemaV7.SDTransaction` | Adds `transferDirection`; shape held steady through V7 |
 | V8+ | `SDTransaction` (live) | Adds `categorySuggestionRawValue` |
+
+| Version | Split types | Notes |
+|---------|-------------|-------|
+| V1–V9 | `VittoraSchemaV9.SDSplitGroup`, `VittoraSchemaV9.SDGroupExpense` | No currency columns |
+| V10+ | `SDSplitGroup`, `SDGroupExpense` (live) | Add `currencyCode` / `exchangeRate` |
 
 > Only the **current** version may reference a live `@Model` class. When you add a
 > column to a live model, first freeze its present shape as a snapshot named for the
@@ -81,9 +96,10 @@ them through `VittoraMigrationPlan` (`make test-data`, or the suite on its own):
 until set post-migrate; `onDiskStoreMigratesV7ToV8` asserts a populated V7 store keeps
 its rows with `categorySuggestion == nil` and round-trips all three states; and
 `onDiskStoreMigratesV1ToV8` walks every stage end to end, which is what catches a
-mis-repointed intermediate version.
+mis-repointed intermediate version. `onDiskStoreMigratesV9ToV10` asserts split rows
+survive with nil currency columns and that a converted expense round-trips.
 
-## Registered Models (current / V8)
+## Registered Models (current / V10)
 
 - `SDTransaction`
 - `SDAccount`
@@ -97,6 +113,7 @@ mis-repointed intermediate version.
 - `SDGroupExpense`
 - `SDTaxProfile`
 - `SDSavingsGoal`
+- `SDInvestment`
 
 ## Practical Relationship Notes
 
