@@ -80,6 +80,9 @@ struct SpendingVolumeView: View {
 
                 if let label = attachments.entity(for: bar.id) {
                     label.position = [bar.x, baseY + bar.height + 0.035, 0]
+                    // Keep the label facing the viewer as the turntable spins;
+                    // without this it reads mirrored past a quarter turn.
+                    label.components.set(BillboardComponent())
                     turntable.addChild(label)
                 }
             }
@@ -113,7 +116,7 @@ struct SpendingVolumeView: View {
                 Attachment(id: bar.id) {
                     if let item = byID[bar.id] {
                         VStack(spacing: 0) {
-                            Text(item.category.name)
+                            Text(item.category.displayName)
                                 .font(.headline)
                                 .lineLimit(1)
                             Text(item.amount.formatted(currencyCode: currencyCode))
