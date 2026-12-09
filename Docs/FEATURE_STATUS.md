@@ -95,7 +95,7 @@ A bug-fix and hardening release (now live). No new user-facing features beyond t
 
 | Module | Status | Notes |
 |---|---|---|
-| 3.1 Vision Pro App | ❌ | No visionOS target |
+| 3.1 Vision Pro App | ✅ (on `develop` once #340 merges; ships in 1.9.0) | Native visionOS destination of the main app target (M3.1.1, #339). Every report opens in its own window, side by side (M3.1.3, #339). Category Breakdown as RealityKit bars in a volume, turned by drag (M3.1.2, #340). Planning Space, an immersive space with each savings goal as a filling column (M3.1.4, #340). Secondary scenes show no figures while the app is locked. Simulator-verified only; **not tried on a real Vision Pro**, and not in CI (no visionOS job) |
 | 3.2 Advanced ML & Intelligence | ✅ | On-device classifier over `NLEmbedding` (M3.2.1, #269), spending outlook (M3.2.2) and what-if (M3.2.5, #268), anomaly detection (M3.2.3, via #257), health score (M3.2.4, #267), summarisation with a hallucination guard (M3.2.6) and predictive entry (M3.2.7, #269). All calculations stay rules-based per the scope note. **The V2 exit criterion — categorisation accuracy >90% at 100+ transactions — is not measured by anything yet** |
 | 3.3 Live Activities & Dynamic Island | ✅ | Shopping mode (M3.3.1, #265). Budget tracker (M3.3.2): shopping mode can count against an active budget, and the Lock Screen / Dynamic Island show what is left, red once over. Bill countdown (M3.3.3): started from an expense rule's Recurring Details, offered only in the 12 hours before the due day starts — ActivityKit keeps an activity at most 8 h active + 4 h on the Lock Screen, so an earlier countdown would vanish before zero. "Mark as Paid" ends it, and survives a relaunch |
 | 3.4 Family / Household Sharing | ✅ | **M3.4.1–3 household sharing (#290):** Budgets → 👥 Household. One CloudKit zone per household, shared zone-wide with `CKShare` and synced by `CKSyncEngine` — SwiftData cannot share (DEC-029). Shared monthly budgets with per-member "By Member This Month" tracking; the owner picks Can make changes / View only per person in the system share sheet, enforced server-side. Needs a Production CloudKit deploy of `HouseholdBudget` / `HouseholdExpense` and a two-Apple-ID device test before release. **M3.4.4 StoreKit Family Sharing** ✅ (1.7.1) — annual and lifetime are Family Shareable (DEC-013), `EntitlementStore` accepts `.familyShared`, revocation arrives via `Transaction.updates`. Split groups still share via `ShareLink` + `SplitGroupDeepLink`, not `CKShare` |
@@ -204,7 +204,7 @@ Ordered by user value against effort. Everything on the previous version of this
    Apple Card / Cash data, per the M3.7.1 handoff.
 2. **M2.6.2 Watch voice entry.** Built (#292) — needs a real upload, since the Watch target has
    broken submissions before (`release-bundle-gotchas`), and a Siri test on a paired watch.
-3. **M3.1 Vision Pro.** Largest effort, smallest audience for a finance app. Last.
+3. ~~**M3.1 Vision Pro.**~~ Built (#339, #340) for 1.9.0. Left: a device test, a visionOS CI job, and a designed visionOS icon.
 
 **Not on this list, deliberately:** M1.10.6 budget templates (a decided won't-do — see
 Phase 1), and audit-suite flakiness, which is test infrastructure tracked under Known Gaps.

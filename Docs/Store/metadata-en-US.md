@@ -1,5 +1,7 @@
 # App Store Metadata — en-US (iOS / iPadOS platform tab)
 
+**Refreshed 2026-12-09 for 1.9.0.** Promotional text rewritten for 1.9.0; PDF and Excel added to the statement-import line (#335); Apple Vision Pro added to the device list (the Mac tab: to the closing cross-sell line). Lines trimmed to fit where the additions pushed past 4000. The visionOS tab is `metadata-visionos.md`.
+
 **Refreshed 2026-12-05 for 1.8.2.** Adds Ask About Your Money (Pro; AI named only as "with Apple Intelligence it understands more ways of asking" — it works without it, and every figure comes from the ledger), Assign Money, Log Expense in Shortcuts, bank-statement import and multi-currency totals. No Apple Pay or Wallet wording ("tap to pay"); the Wallet import still ships dark. Lines trimmed to fit: the duplicate privacy sentence after PRIVATE BY DESIGN, and YOURS TO SHAPE folded into one line.
 
 **Refreshed 2026-10-06 for 1.8.0 (build 13).** Promotional text and Description now cover the 1.8.0 feature set: tax estimates for five countries, household sharing, sinking funds, sub-categories, the financial health score, spending outlook and what-if, net worth over time, the unusual-spending and budget insights, Live Activities, the interactive widget, Watch voice entry, multi-page scanning, on-device category suggestions and the Apple Intelligence month summary. AI is named only for those last two ("on supported devices"); the health score, outlook and insights are rules-based. Vittora Pro is named only where a feature is Pro, and household sharing is free. Apple Wallet import is not mentioned (ships dark).
@@ -32,24 +34,24 @@ Vittora: Personal Finance
 Private money, every device
 ```
 
-## Promotional Text (170 max — 160)
+## Promotional Text (170 max — 157)
 
 ```
-New in 1.8.2: ask about your money in your own words, give every dollar a job, and import your bank statements. Still no bank linking, no ads, and no data sold.
+New in 1.9.0: import bank statements as PDF or Excel, split group costs across currencies, and use Vittora on Apple Vision Pro. Still no bank linking or ads.
 ```
 
-## Description (4000 max — 3965)
+## Description (4000 max — 3995)
 
 ```
 Vittora is the personal finance app that never asks for your bank password.
 
-No bank linking, and no third-party aggregators reading your statements. You enter what you spend, and everything stays in your private iCloud — encrypted, synced across iPhone, iPad, Apple Watch and Mac, and fully usable offline.
+No bank linking, and no third-party aggregators reading your statements. You enter what you spend, and everything stays in your private iCloud — encrypted, synced across iPhone, iPad, Apple Watch, Mac and Apple Vision Pro, and fully usable offline.
 
 TRACK EVERY DOLLAR
 • Log expenses, income and transfers in seconds
 • Category suggestions that learn from your own history, on your device
 • Categories with sub-categories, payees, accounts and payment methods
-• Import bank statements (OFX, QFX, QIF or CSV) and exports from other budgeting apps
+• Import bank statements (PDF, Excel, OFX, QFX, QIF or CSV) and exports from other budgeting apps
 • Accounts in more than one currency, added up in your main currency
 • Scan receipts and multi-page documents, and export CSV anytime
 
@@ -128,7 +130,7 @@ budget,expense tracker,money manager,spending,savings,shared budget,no bank logi
 
 ## What's New
 
-Use the English section of `WHATS_NEW_1.8.2.md`.
+Use the English section of `WHATS_NEW_1.9.0.md`.
 
 ---
 
