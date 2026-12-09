@@ -4,7 +4,7 @@ import VittoraCore
 /// In-binary Australian resident income-tax rule table keyed by tax year
 /// (the July-start year). Adding a future year is a pure data edit here.
 ///
-/// Every figure is a statutory value for its year (2025-26, 2026-27). Nothing
+/// Every rate is a statutory value for its year (2025-26 to 2027-28). Nothing
 /// is projected: a year Vittora does not hold resolves to the latest held year
 /// not after it, and the estimate says so.
 enum AUTaxRuleTable {
@@ -56,6 +56,11 @@ enum AUTaxRuleTable {
         let lito: LITORules
         let superannuation: SuperannuationRules
         let capitalGains: CapitalGainsRules
+        /// The year's indexed figures (Medicare thresholds, MLS tiers, the
+        /// concessional cap) are not published yet, so the previous year's are
+        /// carried forward and the estimate says so. The tax rates themselves
+        /// are legislated.
+        var indexedFiguresPending = false
     }
 
     private struct Entry: Sendable {
@@ -66,6 +71,7 @@ enum AUTaxRuleTable {
     nonisolated private static let entries: [Entry] = [
         Entry(year: 2025, rules: year2025),
         Entry(year: 2026, rules: year2026),
+        Entry(year: 2027, rules: year2027),
     ]
 
     nonisolated static var supportedYears: [Int] { entries.map(\.year) }
@@ -162,5 +168,30 @@ enum AUTaxRuleTable {
         capitalGains: CapitalGainsRules(
             discountPercent: 50
         )
+    )
+
+    // MARK: - 2027 (tax year 2027-28, 1 July 2027 to 30 June 2028)
+
+    /// The 15% rate becomes 14% from 1 July 2027: Treasury Laws Amendment (More
+    /// Cost of Living Relief) Act 2025 (No. 28, 2025), Sch 1, "2027-28 year of
+    /// income or a later year of income". Thresholds and the other rates are
+    /// unchanged. The Medicare threshold, MLS tiers and concessional cap for
+    /// 2027-28 are indexed and not yet published: 2026-27's are carried forward
+    /// and flagged. LITO is not indexed; the SG rate stays 12%.
+    nonisolated private static let year2027 = YearRules(
+        ruleSetID: "AU_TY2027_28",
+        brackets: [
+            TaxSlab(lower: 0,       upper: 18_200,  ratePercent: 0,  label: "Tax-free threshold"),
+            TaxSlab(lower: 18_200,  upper: 45_000,  ratePercent: 14, label: "14%"),
+            TaxSlab(lower: 45_000,  upper: 135_000, ratePercent: 30, label: "30%"),
+            TaxSlab(lower: 135_000, upper: 190_000, ratePercent: 37, label: "37%"),
+            TaxSlab(lower: 190_000, upper: nil,     ratePercent: 45, label: "45%"),
+        ],
+        medicareLevy: year2026.medicareLevy,
+        surchargeTiers: year2026.surchargeTiers,
+        lito: year2026.lito,
+        superannuation: year2026.superannuation,
+        capitalGains: year2026.capitalGains,
+        indexedFiguresPending: true
     )
 }

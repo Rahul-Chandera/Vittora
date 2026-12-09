@@ -26,7 +26,7 @@ struct TaxRuleTableGoldenTests {
     // MARK: - Grid definitions
 
     /// Years that exercise both clamp ends as well as every modeled year.
-    static let usTaxYears = [2023, 2024, 2025, 2026, 2027]
+    static let usTaxYears = [2023, 2024, 2025, 2026, 2027, 2028]
 
     static let usStatuses: [USFilingStatus] = [
         .single,
