@@ -84,6 +84,9 @@ public struct TransactionEntity: Identifiable, Hashable, Equatable, Sendable {
     /// What the categorizer proposed at creation time (Schema V8). Nil on rows
     /// created before V8. Never rewritten by an edit — see `TransactionMapper`.
     public nonisolated var categorySuggestion: CategorySuggestion?
+    /// GST (or GST/HST) included in an expense, from its tax invoice (Schema V11).
+    /// Already part of `amount`, never added to it. Nil when none was recorded.
+    public nonisolated var gstAmount: Decimal?
     public nonisolated var documentIDs: [UUID]
     public nonisolated var createdAt: Date
     public nonisolated var updatedAt: Date
@@ -105,6 +108,7 @@ public struct TransactionEntity: Identifiable, Hashable, Equatable, Sendable {
         transferPairID: UUID? = nil,
         transferDirection: TransferDirection? = nil,
         categorySuggestion: CategorySuggestion? = nil,
+        gstAmount: Decimal? = nil,
         documentIDs: [UUID] = [],
         externalID: String? = nil,
         createdAt: Date = .now,
@@ -126,6 +130,7 @@ public struct TransactionEntity: Identifiable, Hashable, Equatable, Sendable {
         self.transferPairID = transferPairID
         self.transferDirection = transferDirection
         self.categorySuggestion = categorySuggestion
+        self.gstAmount = gstAmount
         self.documentIDs = documentIDs
         self.externalID = externalID
         self.createdAt = createdAt
@@ -159,6 +164,7 @@ public struct TransactionEntity: Identifiable, Hashable, Equatable, Sendable {
             && lhs.recurringRuleID == rhs.recurringRuleID
             && lhs.transferPairID == rhs.transferPairID
             && lhs.transferDirection == rhs.transferDirection
+            && lhs.gstAmount == rhs.gstAmount
             && lhs.documentIDs == rhs.documentIDs
     }
     // Hash stays id-only: legal (equal values share a hash) and keeps

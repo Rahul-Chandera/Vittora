@@ -16,14 +16,15 @@ struct CreateSplitGroupUseCase: Sendable {
         }
     }
 
-    func execute(name: String, memberIDs: [UUID]) async throws -> SplitGroup {
+    /// `currencyCode` nil keeps the group in the app's main currency.
+    func execute(name: String, memberIDs: [UUID], currencyCode: String? = nil) async throws -> SplitGroup {
         guard name.trimmingCharacters(in: .whitespaces).count >= 2 else {
             throw GroupError.nameTooShort
         }
         guard memberIDs.count >= 2 else {
             throw GroupError.notEnoughMembers
         }
-        let group = SplitGroup(name: name.trimmingCharacters(in: .whitespaces), memberIDs: memberIDs)
+        let group = SplitGroup(name: name.trimmingCharacters(in: .whitespaces), memberIDs: memberIDs, currencyCode: currencyCode)
         try await splitGroupRepository.createGroup(group)
         return group
     }

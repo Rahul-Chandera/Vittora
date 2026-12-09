@@ -29,6 +29,10 @@ public final class SDTransaction {
     /// "the categorizer ran and proposed nothing", which must stay distinguishable
     /// from nil ("no data").
     public var categorySuggestionRawValue: String?
+    /// GST (or GST/HST) included in an expense, as printed on the tax invoice
+    /// (Schema V11). Optional for CloudKit additive compatibility: nil on every
+    /// pre-V11 row and on any expense with no GST recorded.
+    public var gstAmount: Decimal?
     public var externalID: String = ""
     public var createdAt: Date = Date.now
     public var updatedAt: Date = Date.now
@@ -52,6 +56,7 @@ public final class SDTransaction {
         transferPairID: UUID? = nil,
         transferDirection: TransferDirection? = nil,
         categorySuggestion: CategorySuggestion? = nil,
+        gstAmount: Decimal? = nil,
         externalID: String = UUID().uuidString,
         createdAt: Date = .now,
         updatedAt: Date = .now
@@ -72,6 +77,7 @@ public final class SDTransaction {
         self.transferPairID = transferPairID
         self.transferDirectionRawValue = transferDirection?.rawValue
         self.categorySuggestionRawValue = categorySuggestion?.rawValue
+        self.gstAmount = gstAmount
         self.externalID = externalID
         self.createdAt = createdAt
         self.updatedAt = updatedAt

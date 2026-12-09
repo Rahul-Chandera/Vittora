@@ -35,7 +35,7 @@ enum NavigationDestination: Hashable {
 }
 
 enum ReportType: String, Hashable, Sendable, CaseIterable, Codable {
-    case fiftyThirtyTwenty, monthly, category, trends, custom, annual, cashFlow, cashFlowForecast, netWorth, subscriptionAudit, emergencyFund, yearInReview, healthScore, spendingOutlook
+    case fiftyThirtyTwenty, monthly, category, trends, custom, annual, cashFlow, cashFlowForecast, netWorth, subscriptionAudit, emergencyFund, yearInReview, healthScore, spendingOutlook, gstCredits
 }
 
 extension ReportType {
@@ -45,7 +45,7 @@ extension ReportType {
         switch self {
         case .cashFlowForecast, .subscriptionAudit, .fiftyThirtyTwenty, .emergencyFund, .custom, .healthScore, .spendingOutlook:
             true
-        case .monthly, .category, .trends, .annual, .cashFlow, .netWorth, .yearInReview:
+        case .monthly, .category, .trends, .annual, .cashFlow, .netWorth, .yearInReview, .gstCredits:
             false
         }
     }

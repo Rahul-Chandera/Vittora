@@ -13,6 +13,11 @@ struct SplitGroupDetailView: View {
 
     let group: SplitGroup
 
+    /// Balances, totals and shares are shown in the group's settlement currency.
+    private func groupCurrency(_ vm: SplitGroupDetailViewModel) -> String {
+        vm.group.currencyCode ?? currencyCode
+    }
+
     var body: some View {
         ZStack {
             if let vm {
@@ -94,6 +99,7 @@ struct SplitGroupDetailView: View {
                 AddGroupExpenseView(
                     group: vm.group,
                     memberNames: vm.memberNames,
+                    groupCurrencyCode: groupCurrency(vm),
                     splitGroupRepository: dependencies.splitGroupRepository
                 ) {
                     Task { await vm.load() }
@@ -155,6 +161,8 @@ struct SplitGroupDetailView: View {
             }
             .padding(VSpacing.screenPadding)
         }
+        .environment(\.currencyCode, groupCurrency(vm))
+        .environment(\.currencySymbol, String.currencySymbol(for: groupCurrency(vm)))
     }
 
     @ViewBuilder
@@ -288,7 +296,7 @@ struct SplitGroupDetailView: View {
                     memberIDs: vm.group.memberIDs,
                     balances: vm.simplifiedBalances,
                     groupID: vm.group.id,
-                    currencyCode: currencyCode
+                    currencyCode: groupCurrency(vm)
                 )
             ) {
                 Label(String(localized: "Invite to Group"), systemImage: "person.badge.plus")
@@ -301,7 +309,7 @@ struct SplitGroupDetailView: View {
                     memberIDs: vm.group.memberIDs,
                     balances: vm.simplifiedBalances,
                     outstandingExpenses: vm.outstandingExpenses,
-                    currencyCode: currencyCode
+                    currencyCode: groupCurrency(vm)
                 )
             ) {
                 Label(String(localized: "Share Summary"), systemImage: "square.and.arrow.up")
@@ -319,7 +327,7 @@ struct SplitGroupDetailView: View {
                     balances: vm.simplifiedBalances,
                     outstandingExpenses: vm.outstandingExpenses,
                     settledExpenses: vm.settledExpenses,
-                    currencyCode: currencyCode
+                    currencyCode: groupCurrency(vm)
                 )
             }
         } label: {

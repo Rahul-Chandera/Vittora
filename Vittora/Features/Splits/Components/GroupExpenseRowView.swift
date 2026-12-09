@@ -7,6 +7,14 @@ struct GroupExpenseRowView: View {
     let expense: GroupExpense
     let payerName: String
 
+    /// The environment carries the group's currency; the expense may be in another.
+    private var paidCurrency: String { expense.currencyCode ?? currencyCode }
+    private var amountText: String {
+        let paid = expense.amount.formatted(.currency(code: paidCurrency))
+        guard expense.isConverted else { return paid }
+        return String(localized: "\(paid), \(expense.amountInGroupCurrency.formatted(.currency(code: currencyCode))) in the group's currency")
+    }
+
     var body: some View {
         HStack(spacing: VSpacing.md) {
             // Icon
@@ -50,8 +58,13 @@ struct GroupExpenseRowView: View {
             Spacer()
 
             VStack(alignment: .trailing, spacing: 4) {
-                VAmountText(expense: expense.amount, size: .body)
+                VAmountText(expense: expense.amount, currencyCode: paidCurrency, size: .body)
                     .foregroundStyle(expense.isSettled ? VColors.textSecondary : VColors.textPrimary)
+                if expense.isConverted {
+                    Text(String(localized: "≈ \(expense.amountInGroupCurrency.formatted(.currency(code: currencyCode)))"))
+                        .font(VTypography.caption1)
+                        .foregroundStyle(VColors.textPrimary)
+                }
 
                 Text(expense.splitMethod.displayName)
                     .font(VTypography.caption2)
@@ -66,7 +79,7 @@ struct GroupExpenseRowView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
             String(
-                localized: "\(expense.title), \(expense.amount.formatted(.currency(code: currencyCode))), paid by \(payerName), \(expense.splitMethod.displayName)"
+                localized: "\(expense.title), \(amountText), paid by \(payerName), \(expense.splitMethod.displayName)"
             )
         )
         .accessibilityValue(expense.isSettled ? String(localized: "Settled") : String(localized: "Outstanding"))

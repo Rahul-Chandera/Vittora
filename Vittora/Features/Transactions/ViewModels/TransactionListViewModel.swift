@@ -190,7 +190,8 @@ import VittoraCore
                 note: original.note,
                 tags: original.tags,
                 paymentMethod: original.paymentMethod,
-                currencyCode: original.currencyCode
+                currencyCode: original.currencyCode,
+                gstAmount: original.gstAmount
             )
             await loadTransactions()
         } catch {
