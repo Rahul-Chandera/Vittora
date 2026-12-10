@@ -62,6 +62,9 @@ struct SavingsGoalListView: View {
                 .accessibilityHint(String(localized: "Opens the savings goal form"))
                 .accessibilityIdentifier("savings-add-button")
             }
+            #if os(visionOS)
+            ToolbarItem(placement: .secondaryAction) { EnterPlanningSpaceButton() }
+            #endif
         }
         .navigationDestination(item: $selectedGoalID) { id in
             if let goal = vm?.goals.first(where: { $0.id == id }) {
