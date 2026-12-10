@@ -37175,6 +37175,70 @@
           }
         }
       }
+    },
+    "Your free Vittora Pro ends soon" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu Vittora Pro gratis termina pronto"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपका मुफ़्त Vittora Pro जल्द खत्म हो रहा है"
+          }
+        }
+      }
+    },
+    "Pro features stay free until %@. Your records stay yours either way." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las funciones Pro siguen gratis hasta el %@. Tus registros siguen siendo tuyos en cualquier caso."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro फ़ीचर %@ तक मुफ़्त हैं। आपके रिकॉर्ड हर हाल में आपके ही रहते हैं।"
+          }
+        }
+      }
+    },
+    "Free until %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gratis hasta el %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ तक मुफ़्त"
+          }
+        }
+      }
+    },
+    "Pro is free for you until %@. A plan keeps it after that." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro es gratis para ti hasta el %@. Con un plan lo conservas después."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro आपके लिए %@ तक मुफ़्त है। उसके बाद भी रखने के लिए कोई प्लान चुनें।"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

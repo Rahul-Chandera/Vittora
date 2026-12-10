@@ -13,34 +13,39 @@ import Foundation
 nonisolated struct FeatureGate: Sendable {
     private let levelProvider: @Sendable () -> EntitlementLevel
     private let ocrScansUsedThisMonth: @Sendable () -> Int
+    private let launchPromotionActive: @Sendable () -> Bool
     private let storeKitEnabled: Bool
 
     init(
         levelProvider: @escaping @Sendable () -> EntitlementLevel,
         ocrScansUsedThisMonth: @escaping @Sendable () -> Int,
+        launchPromotionActive: @escaping @Sendable () -> Bool = { false },
         storeKitEnabled: Bool = MonetizationConfiguration.isStoreKitEnabled
     ) {
         self.levelProvider = levelProvider
         self.ocrScansUsedThisMonth = ocrScansUsedThisMonth
+        self.launchPromotionActive = launchPromotionActive
         self.storeKitEnabled = storeKitEnabled
     }
 
     init(
         store: EntitlementStore,
         tracker: any ConversionEventTracking,
+        promotion: LaunchPromotionStore = LaunchPromotionStore(),
         storeKitEnabled: Bool = MonetizationConfiguration.isStoreKitEnabled
     ) {
         self.init(
             levelProvider: { store.cachedLevel() },
             ocrScansUsedThisMonth: { tracker.ocrScansThisMonth() },
+            launchPromotionActive: { promotion.isActive() },
             storeKitEnabled: storeKitEnabled
         )
     }
 
-    /// True when every Pro surface is available.
+    /// True when every Pro surface is available: a paid entitlement, or the launch promotion.
     var isProUnlocked: Bool {
         if !storeKitEnabled { return true }
-        return levelProvider() == .pro
+        return levelProvider() == .pro || launchPromotionActive()
     }
 
     /// Receipt OCR is a quota, not a binary lock: free users keep

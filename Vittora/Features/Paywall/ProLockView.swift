@@ -43,6 +43,7 @@ private struct ProGateModifier: ViewModifier {
     /// FeatureGate is a plain struct and publishes nothing itself.
     private var isUnlocked: Bool {
         _ = dependencies.purchaseService.level
+        _ = dependencies.purchaseService.isLaunchPromotionActive
         return dependencies.featureGate.isProUnlocked
     }
 
