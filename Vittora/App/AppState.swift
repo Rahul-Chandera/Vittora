@@ -32,6 +32,11 @@ final class AppState {
     private(set) var splitsRefreshVersion = 0
     private(set) var savingsRefreshVersion = 0
     var isPrivacyShieldVisible: Bool
+    #if os(visionOS)
+    /// Whether the planning space is open. visionOS refuses to open an immersive space
+    /// while one is, so the button that opens it has to know to close it instead.
+    var isPlanningSpaceOpen = false
+    #endif
     /// Set when the user opens the app from a local notification tap (C1).
     var pendingNotificationDeepLink: VittoraNotificationDeepLink?
     /// Split group to open from a shared `vittora://splits/group/…` link (K3).
