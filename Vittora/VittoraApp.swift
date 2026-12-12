@@ -451,6 +451,39 @@ struct VittoraApp: App {
             }
         }
         .defaultSize(width: 760, height: 880)
+
+        WindowGroup(id: SpendingVolumeView.sceneID, for: DateInterval.self) { $interval in
+            if let modelContainer, let interval {
+                SpendingVolumeView(interval: interval)
+                    .vittoraAppEnvironments(
+                        appState: appState,
+                        dependencies: dependencies,
+                        settingsVM: settingsVM,
+                        syncService: syncService,
+                        syncConflictHandler: syncConflictHandler,
+                        modelContainer: modelContainer
+                    )
+            }
+        }
+        .windowStyle(.volumetric)
+        .defaultSize(width: 1.1, height: 0.5, depth: 0.35, in: .meters)
+        // A volume's automatic resizability is its content's size, and the content starts
+        // as a progress spinner: the volume opened a few centimetres wide and cut the chart off.
+        .windowResizability(.contentMinSize)
+
+        ImmersiveSpace(id: PlanningSpaceView.sceneID) {
+            if let modelContainer {
+                PlanningSpaceView()
+                    .vittoraAppEnvironments(
+                        appState: appState,
+                        dependencies: dependencies,
+                        settingsVM: settingsVM,
+                        syncService: syncService,
+                        syncConflictHandler: syncConflictHandler,
+                        modelContainer: modelContainer
+                    )
+            }
+        }
         #endif
 
         #if os(macOS)

@@ -54,6 +54,15 @@ struct CategoryBreakdownView: View {
             }
         }
         .errorAlert(message: categoryBreakdownErrorBinding)
+        #if os(visionOS)
+        .toolbar {
+            if let range = vm?.dateRange {
+                ToolbarItem(placement: .primaryAction) {
+                    OpenSpendingVolumeButton(interval: DateInterval(start: range.lowerBound, end: range.upperBound))
+                }
+            }
+        }
+        #endif
         .advertisesHandoff(
             .reportDetail(
                 type: ReportType.category.rawValue,
