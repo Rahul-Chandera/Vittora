@@ -37176,6 +37176,198 @@
         }
       }
     },
+    "No Spending" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin gastos"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई खर्च नहीं"
+          }
+        }
+      }
+    },
+    "Nothing was spent in this period." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hubo gastos en este periodo."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस अवधि में कुछ खर्च नहीं हुआ।"
+          }
+        }
+      }
+    },
+    "Spending by Category" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gastos por categoría"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कैटेगरी के अनुसार खर्च"
+          }
+        }
+      }
+    },
+    "View in 3D" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver en 3D"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3D में देखें"
+          }
+        }
+      }
+    },
+    "3D chart of spending by category" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gráfico 3D de gastos por categoría"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कैटेगरी के अनुसार खर्च का 3D चार्ट"
+          }
+        }
+      }
+    },
+    "Your Savings Plan" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu plan de ahorro"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी बचत योजना"
+          }
+        }
+      }
+    },
+    "Add a savings goal to see it here." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade una meta de ahorro para verla aquí."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसे यहाँ देखने के लिए एक बचत लक्ष्य जोड़ें।"
+          }
+        }
+      }
+    },
+    "%@ saved of %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ahorrados de %2$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ में से %1$@ बचाए"
+          }
+        }
+      }
+    },
+    "%@ a month keeps every goal on track" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ al mes mantiene todas las metas al día"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर महीने %@ से सभी लक्ष्य समय पर रहेंगे"
+          }
+        }
+      }
+    },
+    "%@ a month to stay on track" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ al mes para ir al día"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "समय पर रहने के लिए हर महीने %@"
+          }
+        }
+      }
+    },
+    "Planning Space" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espacio de planificación"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "योजना स्पेस"
+          }
+        }
+      }
+    },
+    "Exit Planning Space" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salir del espacio de planificación"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "योजना स्पेस से बाहर निकलें"
+          }
+        }
+      }
+    },
     "Your free Vittora Pro ends soon" : {
       "localizations" : {
         "es" : {
