@@ -79,7 +79,9 @@ struct SettingsView: View {
                                 title: String(localized: "Vittora Pro"),
                                 value: dependencies.purchaseService.level == .pro
                                     ? String(localized: "Active")
-                                    : String(localized: "Upgrade")
+                                    : dependencies.purchaseService.isLaunchPromotionActive
+                                        ? String(localized: "Free until \(LaunchPromotion.lastDayText)")
+                                        : String(localized: "Upgrade")
                             )
                         }
                         .buttonStyle(.plain)

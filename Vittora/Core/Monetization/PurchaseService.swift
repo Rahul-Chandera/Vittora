@@ -20,10 +20,14 @@ nonisolated enum PurchaseError: LocalizedError, Equatable {
 @Observable
 final class PurchaseService {
     private let entitlements: EntitlementStore
+    private let promotion: LaunchPromotionStore
     private var updatesTask: Task<Void, Never>?
     private(set) var products: [Product] = []
     private(set) var level: EntitlementLevel
     private(set) var didFailToLoadProducts = false
+    /// Pro is free through the launch promotion. Observable so gated views re-render when
+    /// the AppTransaction check finishes after launch.
+    private(set) var isLaunchPromotionActive: Bool
 
     /// Whether the paywall may advertise the 7-day free trial to THIS Apple Account.
     ///
@@ -35,9 +39,14 @@ final class PurchaseService {
     /// rare one.
     private(set) var isEligibleForIntroOffer = false
 
-    init(entitlements: EntitlementStore = EntitlementStore()) {
+    init(
+        entitlements: EntitlementStore = EntitlementStore(),
+        promotion: LaunchPromotionStore = LaunchPromotionStore()
+    ) {
         self.entitlements = entitlements
+        self.promotion = promotion
         self.level = entitlements.cachedLevel()
+        self.isLaunchPromotionActive = promotion.isActive()
     }
 
     /// Must be called at app launch so renewals, refunds, revocations and Ask-to-Buy approvals arriving out of band are applied.
@@ -153,6 +162,8 @@ final class PurchaseService {
 
     func refreshEntitlement() async {
         level = await entitlements.refresh()
+        await promotion.refresh()
+        isLaunchPromotionActive = promotion.isActive()
     }
 
     /// Family Sharing is checked before the product, deliberately: annual and lifetime are
