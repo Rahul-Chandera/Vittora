@@ -1,5 +1,7 @@
 # App Store Metadata — es-US (Spanish, United States)
 
+**Refreshed 2026-12-09 for 1.9.0.** Promotional text rewritten for 1.9.0; PDF and Excel added to the statement-import line (#335); Apple Vision Pro added to the device list (the Mac tab: to the closing cross-sell line). Lines trimmed to fit where the additions pushed past 4000. The visionOS tab is `metadata-visionos.md`.
+
 **Refreshed 2026-12-05 for 1.8.2.** Same additions as en-US (Pregunta sobre tu dinero, Asignar dinero, Registrar gasto en Atajos, estados de cuenta, varias monedas), with the catalogue's own names. Existing lines tightened to fit; Plaid no longer named.
 
 **Refreshed 2026-10-06 for 1.8.0 (build 13).** Promotional text and Description now cover the 1.8.0 feature set: tax estimates for five countries, household sharing, sinking funds, sub-categories, the financial health score, spending outlook and what-if, net worth over time, the unusual-spending and budget insights, Live Activities, the interactive widget, Watch voice entry, multi-page scanning, on-device category suggestions and the Apple Intelligence month summary. AI is named only for those last two ("on supported devices"); the health score, outlook and insights are rules-based. Vittora Pro is named only where a feature is Pro, and household sharing is free. Apple Wallet import is not mentioned (ships dark).
@@ -31,25 +33,25 @@ Vittora: Finanzas Personales
 Gastos y presupuestos privados
 ```
 
-## Promotional Text (170 max — 157)
+## Promotional Text (170 max — 147)
 
 ```
-Nuevo en 1.8.2: pregunta sobre tu dinero con tus palabras, asigna los ingresos del mes e importa tus estados de cuenta. Sin conectar tu banco y sin anuncios.
+Nuevo en 1.9.0: importa estados de cuenta en PDF o Excel, divide gastos en varias monedas y usa Vittora en Apple Vision Pro. Sin conectar tu banco.
 ```
 
-## Description (4000 max — 3974)
+## Description (4000 max — 3989)
 
 ```
 Vittora es la app de finanzas personales que nunca te pide la contraseña de tu banco.
 
-Sin conexión bancaria y sin servicios externos leyendo tus estados de cuenta. Tú registras lo que gastas y todo se queda en tu iCloud privado: cifrado, sincronizado entre iPhone, iPad, Apple Watch y Mac, y totalmente funcional sin internet.
+Sin conexión bancaria y sin servicios externos leyendo tus estados de cuenta. Tú registras lo que gastas y todo se queda en tu iCloud privado: cifrado, sincronizado entre iPhone, iPad, Apple Watch, Mac y Apple Vision Pro, y totalmente funcional sin internet.
 
 REGISTRA CADA MONTO
 • Anota gastos, ingresos y transferencias en segundos
 • Categorías y subcategorías sugeridas según tu historial, en tu dispositivo; beneficiarios y cuentas
-• Importa estados de cuenta (OFX, QFX, QIF o CSV) y exportaciones de otras apps de presupuesto
+• Importa estados de cuenta (PDF, Excel, OFX, QFX, QIF o CSV) y exportaciones de otras apps de presupuesto
 • Cuentas en varias monedas, sumadas en tu moneda principal
-• Escanea recibos y documentos de varias páginas, y exporta CSV cuando quieras
+• Escanea recibos y documentos de varias páginas, y exporta CSV
 
 PREGUNTA SOBRE TU DINERO
 • Pregunta con tus palabras: «¿cuánto gasté en restaurantes el mes pasado?»
@@ -125,7 +127,7 @@ Same as en-US — the site is English-only, which is a known gap:
 
 ## What's New
 
-Use the Spanish section of `WHATS_NEW_1.8.2.md`.
+Use the Spanish section of `WHATS_NEW_1.9.0.md`.
 
 ---
 

@@ -1,5 +1,7 @@
 # App Store Metadata — macOS platform tab, hi (Hindi)
 
+**Refreshed 2026-12-09 for 1.9.0.** Promotional text rewritten for 1.9.0; PDF and Excel added to the statement-import line (#335); Apple Vision Pro added to the device list (the Mac tab: to the closing cross-sell line). Lines trimmed to fit where the additions pushed past 4000. The visionOS tab is `metadata-visionos.md`.
+
 **Refreshed 2026-12-05 for 1.8.2.** Same additions as the Mac en-IN tab, worded as on the iOS hi tab (अपने पैसों के बारे में पूछें, पैसे बाँटें, शॉर्टकट्स में खर्च दर्ज करें, बैंक स्टेटमेंट, कई मुद्राएँ, CA फ़ाइलिंग पैक). No Action button, tap-to-pay or payment-alert triggers (iPhone only). Existing lines tightened to fit.
 
 **Refreshed 2026-10-06 for 1.8.0 (build 13).** Promotional text and Description now cover the 1.8.0 feature set: tax estimates for five countries, household sharing, sinking funds, sub-categories, the financial health score, spending outlook and what-if, net worth over time, the unusual-spending and budget insights, on-device category suggestions and the Apple Intelligence month summary. AI is named only for those last two ("on supported devices"); the health score, outlook and insights are rules-based. Vittora Pro is named only where a feature is Pro, and household sharing is free. Apple Wallet import is not mentioned (ships dark). **Mac:** Live Activities, the interactive widget, Watch voice entry and multi-page scanning are iOS-only and are not claimed. **Corrected 2026-10-10:** the copy no longer says household invitations are accepted only on iPhone or iPad. That was wrong: `HouseholdShareAcceptance.swift` has a macOS branch (`NSApplicationDelegate`) since #290, and the Mac build carries `CKSharingSupported` and the CloudKit entitlement.
@@ -44,13 +46,13 @@ Vittora: पर्सनल फाइनेंस
 Mac पर बजट, टैक्स और खर्च
 ```
 
-## Promotional Text (170 max — 153)
+## Promotional Text (170 max — 165)
 
 ```
-1.8.2 में नया, आपके Mac पर: अपने पैसों के बारे में अपने शब्दों में पूछें, आपके CA के लिए फ़ाइलिंग पैक, और बैंक स्टेटमेंट इम्पोर्ट। कोई बैंक लिंकिंग नहीं।
+1.9.0 में नया, आपके Mac पर: PDF और Excel स्टेटमेंट इम्पोर्ट, और व्यावसायिक खर्चों पर चुकाया GST तिमाही के हिसाब से। अब Apple Vision Pro पर भी। कोई बैंक लिंकिंग नहीं।
 ```
 
-## Description (4000 max — 3826)
+## Description (4000 max — 3856)
 
 ```
 Vittora वह पर्सनल फाइनेंस ऐप है जो आपसे कभी बैंक का पासवर्ड या OTP नहीं माँगती।
@@ -65,7 +67,7 @@ Mac के लिए बनाई गई
 हर रुपया ट्रैक करें
 • सेकंडों में खर्च, आय और ट्रांसफ़र दर्ज करें — UPI, कार्ड या कैश
 • कैटेगरी सुझाव जो आपकी अपनी हिस्ट्री से सीखते हैं, आपके Mac पर ही
-• बैंक स्टेटमेंट इम्पोर्ट करें (OFX, QIF या CSV); UPI के लंबे विवरण पेयी के नाम में बदल जाते हैं
+• बैंक स्टेटमेंट इम्पोर्ट करें (PDF, Excel, OFX, QIF या CSV); UPI के लंबे विवरण पेयी के नाम में बदल जाते हैं
 • कई मुद्राओं के अकाउंट, आपकी मुख्य मुद्रा में जोड़कर
 • अपनी पूरी हिस्ट्री तुरंत खोजें, और कभी भी CSV एक्सपोर्ट करें
 
@@ -118,7 +120,7 @@ Mac के लिए बनाई गई
 
 Vittora Pro मासिक, वार्षिक (7 दिन मुफ़्त ट्रायल के साथ), या एक बार की Lifetime खरीद के रूप में उपलब्ध है।
 
-iPhone, iPad और Apple Watch के लिए भी उपलब्ध।
+iPhone, iPad, Apple Watch और Apple Vision Pro के लिए भी उपलब्ध।
 ```
 
 ## Keywords (100 max)
@@ -135,7 +137,7 @@ iPhone, iPad और Apple Watch के लिए भी उपलब्ध।
 
 ## What's New
 
-Use the Hindi Mac section of `WHATS_NEW_1.8.2.md`.
+Use the Hindi Mac section of `WHATS_NEW_1.9.0.md`.
 
 ---
 
