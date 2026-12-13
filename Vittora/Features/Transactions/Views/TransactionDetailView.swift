@@ -160,7 +160,7 @@ struct TransactionDetailView: View {
                                         NavigationLink(value: NavigationDestination.transactionDetail(id: related.id)) {
                                             HStack {
                                                 VStack(alignment: .leading, spacing: VSpacing.xs) {
-                                                    Text(related.note ?? "Transaction")
+                                                    Text(related.note ?? String(localized: "Transaction"))
                                                         .font(VTypography.caption1)
                                                         .foregroundColor(VColors.textPrimary)
 
@@ -176,9 +176,24 @@ struct TransactionDetailView: View {
                                                     .foregroundColor(VColors.textPrimary)
                                             }
                                             .padding(VSpacing.md)
+                                            #if os(visionOS)
+                                            // secondaryGroupedBackground is an opaque near-black
+                                            // slab on the window's glass; a translucent system
+                                            // fill plus the gaze highlight reads as a list row.
+                                            .background(.quaternary, in: RoundedRectangle(cornerRadius: VSpacing.cornerRadiusSM))
+                                            .contentShape(.hoverEffect, RoundedRectangle(cornerRadius: VSpacing.cornerRadiusSM))
+                                            .hoverEffect()
+                                            #else
                                             .background(VColors.secondaryGroupedBackground)
                                             .cornerRadius(VSpacing.cornerRadiusSM)
+                                            #endif
                                         }
+                                        #if os(visionOS)
+                                        // The automatic style draws a NavigationLink outside
+                                        // a List as an accent-tinted bordered capsule on
+                                        // visionOS. The row already styles itself.
+                                        .buttonStyle(.plain)
+                                        #endif
                                     }
                                 }
                             }
@@ -199,6 +214,11 @@ struct TransactionDetailView: View {
                 .safeAreaPadding(.bottom, dynamicTypeSize.isAccessibilitySize ? 140 : 72)
                 #if os(iOS) || os(visionOS)
                 .navigationBarTitleDisplayMode(.inline)
+                #endif
+                #if os(visionOS)
+                // iOS/macOS deliberately show no title here; on visionOS the
+                // detail pane's glass toolbar looked empty without one.
+                .navigationTitle(String(localized: "Transaction"))
                 #endif
                 .toolbar {
                     // A group of real toolbar items, not an HStack in one item: the
