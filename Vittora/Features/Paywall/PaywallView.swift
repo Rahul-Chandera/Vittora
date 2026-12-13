@@ -158,6 +158,17 @@ struct PaywallView: View {
             // from — rather than from dropping a bullet or moving the policy links, which
             // would change the agreed content order.
             VStack(alignment: .leading, spacing: VSpacing.md) {
+                // Only reachable from Settings while the launch promotion runs: no gate or
+                // milestone presents the paywall to someone who already has Pro features.
+                if dependencies.purchaseService.isLaunchPromotionActive {
+                    Label(
+                        String(localized: "Pro is free for you until \(LaunchPromotion.lastDayText). A plan keeps it after that."),
+                        systemImage: "gift"
+                    )
+                    .font(.subheadline)
+                    .foregroundStyle(VColors.textPrimary)
+                    .accessibilityIdentifier("paywall-launch-promotion")
+                }
                 marketingContent
                 planCard(.annual)
                 planCard(.monthly)
