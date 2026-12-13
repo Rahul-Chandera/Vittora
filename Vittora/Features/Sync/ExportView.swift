@@ -72,7 +72,7 @@ struct ExportView: View {
             }
         }
         .navigationTitle(String(localized: "Export Data"))
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .task {

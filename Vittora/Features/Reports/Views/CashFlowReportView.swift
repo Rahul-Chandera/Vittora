@@ -29,7 +29,7 @@ struct CashFlowReportView: View {
         }
         .background(VColors.groupedBackground)
         .navigationTitle(String(localized: "Cash Flow"))
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .task {

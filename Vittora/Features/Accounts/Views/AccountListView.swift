@@ -221,7 +221,7 @@ struct AccountListView: View {
         // audit reports as text with no accessible element.
         .safeAreaPadding(.bottom, 72)
         .tint(.primary)
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .listStyle(.insetGrouped)
         #else
         .listStyle(.inset)

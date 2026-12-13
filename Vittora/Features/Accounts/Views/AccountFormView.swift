@@ -33,7 +33,7 @@ struct AccountFormView: View {
             }
         }
         .navigationTitle(editingAccount == nil ? String(localized: "New Account") : String(localized: "Edit Account"))
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .toolbar {
@@ -108,7 +108,7 @@ struct AccountFormView: View {
                     Section {
                         TextField(String(localized: "0.00"), text: Bindable(vm).initialBalance, prompt: Text(String(localized: "0.00")).foregroundStyle(VColors.placeholderText))
                             .vFormField()
-                            #if os(iOS)
+                            #if os(iOS) || os(visionOS)
                             .keyboardType(.decimalPad)
                             .textContentType(nil)
                             #endif

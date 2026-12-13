@@ -349,7 +349,7 @@ private struct HouseholdBudgetFormView: View {
                         .onAppear { nameFocused = true }
                     TextField(String(localized: "Monthly amount"), text: $amountText, prompt: Text(String(localized: "Monthly amount")).foregroundStyle(VColors.placeholderText))
                         .vFormField()
-                        #if os(iOS)
+                        #if os(iOS) || os(visionOS)
                         .keyboardType(.decimalPad)
                         #endif
                 }
@@ -400,7 +400,7 @@ private struct HouseholdExpenseFormView: View {
                 Group {
                     TextField(String(localized: "Amount"), text: $amountText, prompt: Text(String(localized: "Amount")).foregroundStyle(VColors.placeholderText))
                         .vFormField()
-                        #if os(iOS)
+                        #if os(iOS) || os(visionOS)
                         .keyboardType(.decimalPad)
                         #endif
                         .focused($amountFocused)

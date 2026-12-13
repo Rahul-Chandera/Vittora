@@ -61,7 +61,7 @@ struct ShoppingModeView: View {
             }
             .vListSelectionTint()
             .navigationTitle(String(localized: "Shopping Mode"))
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
@@ -168,7 +168,7 @@ struct ShoppingModeView: View {
             HStack {
                 TextField(String(localized: "Amount"), text: $amountText, prompt: Text(String(localized: "Amount")).foregroundStyle(VColors.placeholderText))
                     .vFormField()
-                    #if os(iOS)
+                    #if os(iOS) || os(visionOS)
                     .keyboardType(.decimalPad)
                     #endif
                     .accessibilityIdentifier("shopping-mode-amount-field")

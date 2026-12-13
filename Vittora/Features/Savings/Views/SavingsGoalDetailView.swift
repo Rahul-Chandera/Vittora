@@ -29,7 +29,7 @@ struct SavingsGoalDetailView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(VColors.groupedBackground)
         .navigationTitle(vm?.goal.name ?? initialGoal.name)
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .toolbar {
@@ -254,7 +254,7 @@ struct SavingsGoalDetailView: View {
                             .foregroundStyle(VColors.placeholderText)
                     )
                         .vFormField()
-                        #if os(iOS)
+                        #if os(iOS) || os(visionOS)
                         .keyboardType(.decimalPad)
                         .textContentType(nil)
                         #endif

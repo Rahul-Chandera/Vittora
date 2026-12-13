@@ -8,7 +8,8 @@ struct AddGroupExpenseUseCase: Sendable {
         case invalidAmount
         case missingPayer
         case splitGroupHasNoMembers
-        case splitDoesNotBalance(Decimal, Decimal)
+        case splitDoesNotBalance(Decimal, Decimal, currencyCode: String)
+        case invalidExchangeRate
         case percentagesDoNotSum(Decimal)
         case shareWeightsInvalid
 
@@ -20,13 +21,14 @@ struct AddGroupExpenseUseCase: Sendable {
                 return String(localized: "Please select who paid.")
             case .splitGroupHasNoMembers:
                 return String(localized: "Split group has no members.")
-            case let .splitDoesNotBalance(total, splitSum):
-                let code = CurrencyDefaults.code
+            case let .splitDoesNotBalance(total, splitSum, code):
                 return String(localized: "Split amounts (\(splitSum.formatted(.currency(code: code)))) must equal the total (\(total.formatted(.currency(code: code)))).")
             case let .percentagesDoNotSum(sum):
                 return String(localized: "Percentages must sum to 100% (currently \(sum.formatted(.number.precision(.fractionLength(0...2))))%).")
             case .shareWeightsInvalid:
                 return String(localized: "Share weights must sum to more than zero.")
+            case .invalidExchangeRate:
+                return String(localized: "Exchange rate must be greater than zero.")
             }
         }
     }
@@ -43,15 +45,20 @@ struct AddGroupExpenseUseCase: Sendable {
         /// Custom input values: percentages, exact amounts, or share weights per member
         customValues: [UUID: Decimal] = [:],
         categoryID: UUID? = nil,
-        note: String?
+        note: String?,
+        /// Currency paid in, when it is not the group's; `exchangeRate` is then required
+        /// (group-currency units per one unit of it).
+        foreignCurrency: (code: String, exchangeRate: Decimal)? = nil
     ) async throws -> GroupExpense {
         guard amount > 0 else { throw ExpenseError.invalidAmount }
+        if let foreignCurrency, foreignCurrency.exchangeRate <= 0 { throw ExpenseError.invalidExchangeRate }
 
         let shares = try calculateShares(
             amount: amount,
             method: splitMethod,
             memberIDs: memberIDs,
-            customValues: customValues
+            customValues: customValues,
+            currencyCode: foreignCurrency?.code ?? CurrencyDefaults.code
         )
 
         let expense = GroupExpense(
@@ -63,7 +70,9 @@ struct AddGroupExpenseUseCase: Sendable {
             splitMethod: splitMethod,
             shares: shares,
             categoryID: categoryID,
-            note: note?.trimmingCharacters(in: .whitespaces)
+            note: note?.trimmingCharacters(in: .whitespaces),
+            currencyCode: foreignCurrency?.code,
+            exchangeRate: foreignCurrency?.exchangeRate
         )
         try await splitGroupRepository.createExpense(expense)
         return expense
@@ -79,7 +88,8 @@ struct AddGroupExpenseUseCase: Sendable {
         amount: Decimal,
         method: SplitMethod,
         memberIDs: [UUID],
-        customValues: [UUID: Decimal]
+        customValues: [UUID: Decimal],
+        currencyCode: String = CurrencyDefaults.code
     ) throws -> [SplitShare] {
         guard !memberIDs.isEmpty else { return [] }
 
@@ -103,7 +113,7 @@ struct AddGroupExpenseUseCase: Sendable {
             let shares = memberIDs.map { SplitShare(memberID: $0, amount: customValues[$0] ?? 0) }
             let sum = SplitRounding.shareTotal(shares)
             if abs(sum - amount) > SplitRounding.moneyTolerance {
-                throw ExpenseError.splitDoesNotBalance(amount, sum)
+                throw ExpenseError.splitDoesNotBalance(amount, sum, currencyCode: currencyCode)
             }
             return shares
 

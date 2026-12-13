@@ -70,7 +70,7 @@ struct ReceiptReviewView: View {
             }
             .background(VColors.groupedBackground)
             .navigationTitle(String(localized: "Review Receipt"))
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {

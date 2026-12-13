@@ -22,7 +22,7 @@ struct TransferFormView: View {
             }
         }
         .navigationTitle(String(localized: "Transfer Funds"))
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .toolbar {
@@ -157,7 +157,7 @@ struct TransferFormView: View {
                 Section(header: VFormSectionHeader(String(localized: "Amount"), isRequired: true)) {
                     TextField(String(localized: "0.00"), text: Bindable(vm).amount, prompt: Text(String(localized: "0.00")).foregroundStyle(VColors.placeholderText))
                         .vFormField()
-                        #if os(iOS)
+                        #if os(iOS) || os(visionOS)
                         .keyboardType(.decimalPad)
                         .textContentType(nil)
                         #endif

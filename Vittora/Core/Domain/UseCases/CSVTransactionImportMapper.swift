@@ -4,6 +4,7 @@ import VittoraCore
 enum CSVImportProfile: String, Sendable, CaseIterable, Identifiable {
     case generic
     case bankStatement
+    case pdf
     case ofx
     case qif
     case mint
@@ -14,7 +15,8 @@ enum CSVImportProfile: String, Sendable, CaseIterable, Identifiable {
     nonisolated var displayName: String {
         switch self {
         case .generic: String(localized: "Generic CSV")
-        case .bankStatement: String(localized: "Bank statement (CSV)")
+        case .bankStatement: String(localized: "Bank statement (CSV or Excel)")
+        case .pdf: String(localized: "Bank statement (PDF)")
         case .ofx: String(localized: "OFX / QFX")
         case .qif: String(localized: "QIF")
         case .mint: String(localized: "Mint")
@@ -28,6 +30,7 @@ enum CSVImportProfile: String, Sendable, CaseIterable, Identifiable {
         switch fileExtension.lowercased() {
         case "ofx", "qfx": .ofx
         case "qif": .qif
+        case "pdf": .pdf
         default: nil
         }
     }
@@ -118,7 +121,7 @@ enum CSVTransactionImportMapper {
                 transactionTypeColumn: nil
             )
 
-        case .ofx, .qif:
+        case .ofx, .qif, .pdf:
             return nil
 
         case .generic:
@@ -326,7 +329,7 @@ enum CSVTransactionImportMapper {
         for raw in values {
             // Slash or dash, four- or two-digit year (bank statements write 25/10/26).
             // An ISO date's first part is the year, so it is skipped.
-            let parts = raw.trimmingCharacters(in: .whitespacesAndNewlines).split(whereSeparator: { $0 == "/" || $0 == "-" })
+            let parts = raw.trimmingCharacters(in: .whitespacesAndNewlines).split(whereSeparator: { $0 == "/" || $0 == "-" || $0 == "." })
             guard parts.count == 3, parts[0].count <= 2, parts[2].count == 4 || parts[2].count == 2,
                   let first = Int(parts[0]), let second = Int(parts[1]) else { continue }
             if first > 12 { return true }
@@ -336,13 +339,21 @@ enum CSVTransactionImportMapper {
         return order.hasPrefix("d")
     }
 
-    nonisolated private static func parseDate(_ raw: String, dayFirst: Bool) -> Date? {
+    nonisolated static func parseDate(_ raw: String, dayFirst: Bool) -> Date? {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
 
+        // A spreadsheet's date cell can hold Excel's day count since 1899-12-30
+        // ("46113" = 2026-04-01). Five digits is 1954 to 2173; no other date format here
+        // is a bare number of that length.
+        if trimmed.range(of: #"^\d{5}(\.\d+)?$"#, options: .regularExpression) != nil,
+           let serial = Double(trimmed) {
+            return Date(timeIntervalSince1970: (serial.rounded(.down) - 25_569) * 86_400)
+        }
+
         // Four-digit years before two-digit ones: "yy" would also accept "2026".
         let numericFormats = dayFirst
-            ? ["dd/MM/yyyy", "d/M/yyyy", "dd-MM-yyyy", "d-M-yyyy", "dd/MM/yy", "d/M/yy", "dd-MM-yy"]
+            ? ["dd/MM/yyyy", "d/M/yyyy", "dd-MM-yyyy", "d-M-yyyy", "dd.MM.yyyy", "dd/MM/yy", "d/M/yy", "dd-MM-yy", "dd.MM.yy"]
             : ["MM/dd/yyyy", "M/d/yyyy", "MM-dd-yyyy", "MM/dd/yy", "M/d/yy"]
         let formats = ["yyyy-MM-dd"] + numericFormats + [
             "yyyy/MM/dd",

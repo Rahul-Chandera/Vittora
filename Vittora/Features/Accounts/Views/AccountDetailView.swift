@@ -17,7 +17,7 @@ struct AccountDetailView: View {
             }
         }
         .navigationTitle(viewModel?.account?.name ?? "Account")
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .toolbar {
@@ -134,7 +134,7 @@ struct AccountDetailView: View {
             .vListContentTint()
         }
         .vListSelectionTint()
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .listStyle(.insetGrouped)
         #else
         .listStyle(.inset)

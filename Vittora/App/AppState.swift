@@ -1,6 +1,6 @@
 import SwiftUI
 import VittoraCore
-#if os(iOS)
+#if os(iOS) || os(visionOS)
 import WidgetKit
 #endif
 
@@ -32,6 +32,11 @@ final class AppState {
     private(set) var splitsRefreshVersion = 0
     private(set) var savingsRefreshVersion = 0
     var isPrivacyShieldVisible: Bool
+    #if os(visionOS)
+    /// Whether the planning space is open. visionOS refuses to open an immersive space
+    /// while one is, so the button that opens it has to know to close it instead.
+    var isPlanningSpaceOpen = false
+    #endif
     /// Set when the user opens the app from a local notification tap (C1).
     var pendingNotificationDeepLink: VittoraNotificationDeepLink?
     /// Split group to open from a shared `vittora://splits/group/…` link (K3).
@@ -133,7 +138,7 @@ final class AppState {
         case .splits: splitsRefreshVersion &+= 1
         case .savings: savingsRefreshVersion &+= 1
         }
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         if domain == .transactions || domain == .budgets {
             WidgetCenter.shared.reloadAllTimelines()
             watchBridge?.pushSnapshot()
@@ -144,7 +149,7 @@ final class AppState {
         }
     }
 
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     /// Set once after DI is ready; pushes snapshots on transaction/budget changes.
     weak var watchBridge: WatchBridgeService?
     #endif
@@ -351,8 +356,14 @@ final class AppState {
         /// otherwise unavailable tab." The compact bar declares five values while AppTab has
         /// nine, so a deep link, Handoff payload, Spotlight result or app command naming one
         /// of the overflow tabs would hand TabView a selection it does not own.
+        /// Vision Pro's ornament fits eight items, so Savings and Tax get tabs there too.
+        #if os(visionOS)
+        nonisolated static let compactTabBarTabs: Set<AppTab> =
+            [.dashboard, .transactions, .budgets, .savings, .reports, .tax, .settings]
+        #else
         nonisolated static let compactTabBarTabs: Set<AppTab> =
             [.dashboard, .transactions, .budgets, .reports, .settings]
+        #endif
 
         /// Clamps an arbitrary tab to one the compact tab bar can actually select.
         ///

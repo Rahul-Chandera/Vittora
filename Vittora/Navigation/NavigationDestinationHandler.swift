@@ -76,6 +76,7 @@ struct NavigationDestinationView: View {
         switch type {
         case .healthScore: FinancialHealthScoreReportView()
         case .spendingOutlook: SpendingOutlookReportView()
+        case .gstCredits: GSTCreditsReportView()
         case .fiftyThirtyTwenty: FiftyThirtyTwentyReportView()
         case .monthly:   MonthlyOverviewView()
         case .category:  CategoryBreakdownView()

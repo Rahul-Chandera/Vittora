@@ -27,7 +27,7 @@ struct BudgetFormView: View {
                             ), prompt: Text("0.00").foregroundStyle(VColors.placeholderText))
                                 .vFormField()
                                 .accessibilityLabel(String(localized: "Budget amount"))
-                            #if os(iOS)
+                            #if os(iOS) || os(visionOS)
                             .keyboardType(.decimalPad)
                             .textContentType(nil)
                             #endif
@@ -97,7 +97,7 @@ struct BudgetFormView: View {
             }
             .vListSelectionTint()
             .navigationTitle(editingBudget != nil ? String(localized: "Edit Budget") : String(localized: "New Budget"))
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {

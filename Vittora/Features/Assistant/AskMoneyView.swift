@@ -24,7 +24,7 @@ struct AskMoneyView: View {
                 message: String(localized: "Ask questions in your own words and get answers from your records with Vittora Pro.")
             )
             .navigationTitle(String(localized: "Ask About Your Money"))
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {

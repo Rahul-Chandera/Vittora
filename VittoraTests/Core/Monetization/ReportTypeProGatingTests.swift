@@ -22,7 +22,7 @@ struct ReportTypeProGatingTests {
     /// Catches a regression where a never-gated report starts demanding Pro.
     @Test("monthly, annual, split-adjacent and year in review stay free")
     func coreReportsStayFree() {
-        for type in [ReportType.monthly, .category, .trends, .annual, .cashFlow, .netWorth, .yearInReview] {
+        for type in [ReportType.monthly, .category, .trends, .annual, .cashFlow, .netWorth, .yearInReview, .gstCredits] {
             #expect(type.requiresPro == false, "\(type.rawValue) must stay free")
         }
     }
@@ -31,6 +31,7 @@ struct ReportTypeProGatingTests {
     /// nobody classified it.
     @Test("every report type is classified")
     func everyReportTypeIsClassified() {
-        #expect(ReportType.allCases.count == 14)
+        // 15 since GST credits (free: it's a tax record, like the filing packs).
+        #expect(ReportType.allCases.count == 15)
     }
 }

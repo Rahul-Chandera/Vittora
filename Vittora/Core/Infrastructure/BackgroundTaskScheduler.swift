@@ -2,13 +2,13 @@ import Foundation
 import OSLog
 import SwiftData
 
-#if os(iOS)
+#if os(iOS) || os(visionOS)
 import BackgroundTasks
 import VittoraCore
 #endif
 
 final class BackgroundTaskScheduler: Sendable {
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     static let recurringTaskID = "com.enerjiktech.vittora.recurring-generation"
     #endif
     private static let logger = Logger(subsystem: "com.vittora.app", category: "background")
@@ -19,7 +19,7 @@ final class BackgroundTaskScheduler: Sendable {
         self.coordinator = coordinator
     }
 
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     /// Register background task handler for recurring transaction generation
     static func register(coordinator: RecurringGenerationCoordinator) {
         let scheduler = BackgroundTaskScheduler(coordinator: coordinator)

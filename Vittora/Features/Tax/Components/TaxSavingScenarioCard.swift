@@ -143,7 +143,7 @@ struct TaxSavingScenarioCard: View {
             prompt: Text("0").foregroundStyle(VColors.placeholderText)
         )
             .vFormField(inline: true)
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .keyboardType(.decimalPad)
         .textContentType(nil)
         #endif

@@ -10,6 +10,8 @@ public final class SDSplitGroup {
     public var name: String = ""
     /// JSON-encoded [UUID] of member payee IDs
     public var memberIDsJSON: String = "[]"
+    /// Settlement currency; nil (pre-V10 rows) means the app's main currency.
+    public var currencyCode: String?
     public var createdAt: Date = Date.now
     public var updatedAt: Date = Date.now
 

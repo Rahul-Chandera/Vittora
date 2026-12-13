@@ -1,4 +1,4 @@
-.PHONY: help build-ios build-macos build-for-testing test test-unit test-ios-ui test-ios-ui-core test-ios-ui-audit test-ios-ui-onboarding test-tax test-sync test-data test-recurring ci-clean
+.PHONY: help build-ios build-macos build-visionos build-for-testing test test-unit test-ios-ui test-ios-ui-core test-ios-ui-audit test-ios-ui-onboarding test-tax test-sync test-data test-recurring ci-clean
 
 SCHEME := Vittora
 CONFIG := Debug
@@ -65,6 +65,14 @@ build-ios:
 		-configuration $(CONFIG) \
 		-destination 'generic/platform=iOS' \
 		-derivedDataPath .build-ios \
+		build CODE_SIGNING_ALLOWED=NO
+
+build-visionos:
+	xcodebuild \
+		-scheme $(SCHEME) \
+		-configuration $(CONFIG) \
+		-destination 'generic/platform=visionOS' \
+		-derivedDataPath .build-visionos \
 		build CODE_SIGNING_ALLOWED=NO
 
 build-macos:

@@ -1,5 +1,7 @@
 # App Store Metadata — en-IN (India storefront)
 
+**Refreshed 2026-12-09 for 1.9.0.** Promotional text rewritten for 1.9.0; PDF and Excel added to the statement-import line (#335); Apple Vision Pro added to the device list (the Mac tab: to the closing cross-sell line). Lines trimmed to fit where the additions pushed past 4000. The visionOS tab is `metadata-visionos.md`.
+
 **Refreshed 2026-12-05 for 1.8.2.** Same additions as en-US (Ask About Your Money, Assign Money, Log Expense in Shortcuts, bank-statement import, multi-currency), plus the filing pack for your CA in the India tax section and UPI narration tidying in the import line. Existing lines tightened to fit.
 
 **Refreshed 2026-10-06 for 1.8.0 (build 13).** Promotional text and Description now cover the 1.8.0 feature set: tax estimates for five countries, household sharing, sinking funds, sub-categories, the financial health score, spending outlook and what-if, net worth over time, the unusual-spending and budget insights, Live Activities, the interactive widget, Watch voice entry, multi-page scanning, on-device category suggestions and the Apple Intelligence month summary. AI is named only for those last two ("on supported devices"); the health score, outlook and insights are rules-based. Vittora Pro is named only where a feature is Pro, and household sharing is free. Apple Wallet import is not mentioned (ships dark).
@@ -38,25 +40,25 @@ Vittora: Personal Finance
 Budgets, tax & daily spending
 ```
 
-## Promotional Text (170 max — 153)
+## Promotional Text (170 max — 146)
 
 ```
-New in 1.8.2: ask about your money in your own words, a filing pack for your CA, and bank statement import with tidy UPI names. No bank linking, no OTPs.
+New in 1.9.0: PDF and Excel statement import, GST paid on business expenses by quarter, and Vittora on Apple Vision Pro. No bank linking, no OTPs.
 ```
 
-## Description (4000 max — 3979)
+## Description (4000 max — 3991)
 
 ```
 Vittora is the personal finance app that never asks for your bank password or OTP.
 
-No bank linking. No account aggregators reading your statements. You enter what you spend, and everything stays in your private iCloud — encrypted, synced across iPhone, iPad, Apple Watch and Mac, and fully usable offline.
+No bank linking. No account aggregators reading your statements. You enter what you spend, and everything stays in your private iCloud — encrypted, synced across iPhone, iPad, Apple Watch, Mac and Apple Vision Pro, and fully usable offline.
 
 अब हिंदी में — Vittora is fully available in Hindi.
 
 TRACK EVERY RUPEE
 • Log expenses, income and transfers in seconds — UPI, card or cash
 • Categories and sub-categories, suggested from your own history on your device
-• Import bank statements (OFX, QIF or CSV), with long UPI narrations cut to the payee's name
+• Import bank statements (PDF, Excel, OFX, QIF or CSV), with long UPI narrations cut to the payee
 • Accounts in more than one currency, added up in your main currency
 • Scan receipts and multi-page documents, and export CSV any time
 
@@ -78,7 +80,7 @@ INDIA TAX, WORKED OUT FOR YOU
 
 BUDGETS THAT KEEP UP
 • Weekly, monthly, quarterly or yearly budgets per category
-• Warnings before you overspend, not after
+• Warnings before you overspend
 • Assign Money gives this month's income a job, category by category; unspent money rolls over
 • Household sharing with family or flatmates through iCloud, by member, with control over who can edit
 
@@ -130,7 +132,7 @@ budget,expense tracker,money manager,savings,tax,regime,80C,UPI,GST,shared budge
 
 ## What's New
 
-Use the English section of `WHATS_NEW_1.8.2.md`.
+Use the English section of `WHATS_NEW_1.9.0.md`.
 
 ## Category / Age Rating (unchanged)
 

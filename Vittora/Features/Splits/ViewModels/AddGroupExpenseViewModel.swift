@@ -18,6 +18,9 @@ final class AddGroupExpenseViewModel {
     private let addExpenseUseCase: AddGroupExpenseUseCase
     let group: SplitGroup
     let memberNames: [UUID: String]
+    /// The group's settlement currency (the app's main currency for older groups).
+    let groupCurrencyCode: String
+    private let exchangeRates: ExchangeRates
 
     // Form state
     var title = ""
@@ -28,6 +31,17 @@ final class AddGroupExpenseViewModel {
     var allocations: [MemberAllocationRow] = []
     var note = ""
     var categoryID: UUID?
+    /// Currency this expense was paid in. Amounts and splits are entered in it.
+    var expenseCurrencyCode: String {
+        didSet {
+            guard expenseCurrencyCode != oldValue else { return }
+            rateString = exchangeRates.rate(of: expenseCurrencyCode, in: groupCurrencyCode)
+                .map { $0.formatted(.number.precision(.fractionLength(0...6)).grouping(.never)) } ?? ""
+        }
+    }
+    /// Group-currency units per one unit of `expenseCurrencyCode`, prefilled from the
+    /// saved exchange rates and editable. Fixed on the expense once saved.
+    var rateString = ""
 
     var isSaving = false
     var error: String?
@@ -40,15 +54,39 @@ final class AddGroupExpenseViewModel {
     /// Persistence and `canSave` use `parsedAmount` so unparseable input never saves as zero.
     var amount: Decimal { parsedAmount ?? 0 }
 
+    var isForeignCurrency: Bool { expenseCurrencyCode != groupCurrencyCode }
+
+    var exchangeRate: Decimal? {
+        guard let rate = Decimal(localizedAmount: rateString), rate > 0 else { return nil }
+        return rate
+    }
+
+    /// The amount in the group's currency, for the preview under the rate.
+    var convertedAmount: Decimal? {
+        guard isForeignCurrency, let exchangeRate, let parsedAmount else { return nil }
+        return GroupExpense(groupID: group.id, paidByMemberID: group.id, amount: parsedAmount, title: "",
+                            exchangeRate: exchangeRate).amountInGroupCurrency
+    }
+
     var canSave: Bool {
         guard let parsedAmount, parsedAmount > 0 else { return false }
+        if isForeignCurrency && exchangeRate == nil { return false }
         return !title.trimmingCharacters(in: .whitespaces).isEmpty &&
         selectedPayerID != nil
     }
 
-    init(group: SplitGroup, memberNames: [UUID: String], addExpenseUseCase: AddGroupExpenseUseCase) {
+    init(
+        group: SplitGroup,
+        memberNames: [UUID: String],
+        groupCurrencyCode: String,
+        addExpenseUseCase: AddGroupExpenseUseCase,
+        exchangeRates: ExchangeRates = ExchangeRateStore.shared.rates
+    ) {
         self.group = group
         self.memberNames = memberNames
+        self.groupCurrencyCode = groupCurrencyCode
+        self.expenseCurrencyCode = groupCurrencyCode
+        self.exchangeRates = exchangeRates
         self.addExpenseUseCase = addExpenseUseCase
         self.selectedPayerID = group.memberIDs.first
         setupAllocations()
@@ -89,7 +127,8 @@ final class AddGroupExpenseViewModel {
             amount: parsedAmount,
             method: splitMethod,
             memberIDs: group.memberIDs,
-            customValues: customValues
+            customValues: customValues,
+            currencyCode: expenseCurrencyCode
         ) else {
             for i in allocations.indices { allocations[i].calculatedAmount = 0 }
             return
@@ -103,6 +142,11 @@ final class AddGroupExpenseViewModel {
 
     func save() async -> Bool {
         guard let parsedAmount, parsedAmount > 0, let payerID = selectedPayerID else { return false }
+        var foreignCurrency: (code: String, exchangeRate: Decimal)?
+        if isForeignCurrency {
+            guard let exchangeRate else { return false }
+            foreignCurrency = (expenseCurrencyCode, exchangeRate)
+        }
         isSaving = true
         error = nil
 
@@ -130,7 +174,8 @@ final class AddGroupExpenseViewModel {
                 memberIDs: group.memberIDs,
                 customValues: customValues,
                 categoryID: categoryID,
-                note: note.isEmpty ? nil : note
+                note: note.isEmpty ? nil : note,
+                foreignCurrency: foreignCurrency
             )
             isSaving = false
             return true

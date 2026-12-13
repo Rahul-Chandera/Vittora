@@ -19,6 +19,10 @@ public final class SDGroupExpense {
     public var categoryID: UUID? = nil
     public var note: String? = nil
     public var isSettled: Bool = false
+    /// Currency paid in; nil (pre-V10 rows) means the group's currency.
+    public var currencyCode: String?
+    /// Group-currency units per one unit of `currencyCode`, fixed at entry.
+    public var exchangeRate: Decimal?
     public var createdAt: Date = Date.now
     public var updatedAt: Date = Date.now
 

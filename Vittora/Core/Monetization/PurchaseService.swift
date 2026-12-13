@@ -1,5 +1,6 @@
 import Foundation
 import StoreKit
+import SwiftUI
 
 nonisolated enum PurchaseOutcome: Sendable, Equatable {
     case purchased
@@ -19,10 +20,14 @@ nonisolated enum PurchaseError: LocalizedError, Equatable {
 @Observable
 final class PurchaseService {
     private let entitlements: EntitlementStore
+    private let promotion: LaunchPromotionStore
     private var updatesTask: Task<Void, Never>?
     private(set) var products: [Product] = []
     private(set) var level: EntitlementLevel
     private(set) var didFailToLoadProducts = false
+    /// Pro is free through the launch promotion. Observable so gated views re-render when
+    /// the AppTransaction check finishes after launch.
+    private(set) var isLaunchPromotionActive: Bool
 
     /// Whether the paywall may advertise the 7-day free trial to THIS Apple Account.
     ///
@@ -34,16 +39,21 @@ final class PurchaseService {
     /// rare one.
     private(set) var isEligibleForIntroOffer = false
 
-    init(entitlements: EntitlementStore = EntitlementStore()) {
+    init(
+        entitlements: EntitlementStore = EntitlementStore(),
+        promotion: LaunchPromotionStore = LaunchPromotionStore()
+    ) {
         self.entitlements = entitlements
+        self.promotion = promotion
         self.level = entitlements.cachedLevel()
+        self.isLaunchPromotionActive = promotion.isActive()
     }
 
     /// Must be called at app launch so renewals, refunds, revocations and Ask-to-Buy approvals arriving out of band are applied.
     func start() {
         guard updatesTask == nil else { return }
         updatesTask = Task { [weak self] in
-            for await update in Transaction.updates {
+            for await update in StoreKit.Transaction.updates {
                 await self?.handle(update)
             }
         }
@@ -108,9 +118,11 @@ final class PurchaseService {
     /// to apply offer codes, promotional offers and win-back offers on its own, and owning
     /// the paywall means nothing does now. None are configured today, so nothing is broken —
     /// but a new one will silently do nothing until it is passed here as a PurchaseOption.
+    /// Takes the view's `@Environment(\.purchase)` action: visionOS has no `product.purchase()`,
+    /// and the action anchors the confirmation sheet to the right scene on every platform.
     @discardableResult
-    func purchase(_ product: Product) async throws -> PurchaseOutcome {
-        let result = try await product.purchase()
+    func purchase(_ product: Product, using purchaseAction: PurchaseAction) async throws -> PurchaseOutcome {
+        let result = try await purchaseAction(product)
         switch result {
         case .success(let verification):
             guard case .verified(let transaction) = verification else {
@@ -139,7 +151,7 @@ final class PurchaseService {
         await refreshEntitlement()
     }
 
-    private func handle(_ update: VerificationResult<Transaction>) async {
+    private func handle(_ update: VerificationResult<StoreKit.Transaction>) async {
         guard case .verified(let transaction) = update else {
             if case .unverified(let transaction, _) = update { await transaction.finish() }
             return
@@ -150,6 +162,8 @@ final class PurchaseService {
 
     func refreshEntitlement() async {
         level = await entitlements.refresh()
+        await promotion.refresh()
+        isLaunchPromotionActive = promotion.isActive()
     }
 
     /// Family Sharing is checked before the product, deliberately: annual and lifetime are

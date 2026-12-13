@@ -329,6 +329,7 @@ public actor SwiftDataTransactionRepository: TransactionRepository {
             recurringRuleID: entity.recurringRuleID,
             transferPairID: entity.transferPairID,
             transferDirection: entity.transferDirection,
+            gstAmount: entity.gstAmount,
             externalID: entity.externalID ?? UUID().uuidString
         )
         modelContext.insert(model)

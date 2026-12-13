@@ -29,7 +29,7 @@ struct VSearchBar: View {
             TextField(placeholder, text: $text, prompt: Text(placeholder).foregroundStyle(VColors.placeholderText))
                 .vFormField()
                 .font(VTypography.body)
-                #if os(iOS)
+                #if os(iOS) || os(visionOS)
                 .textInputAutocapitalization(.never)
                 #endif
                 .autocorrectionDisabled(true)

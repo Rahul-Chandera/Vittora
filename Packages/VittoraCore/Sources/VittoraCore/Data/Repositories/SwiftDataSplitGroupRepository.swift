@@ -28,6 +28,7 @@ public actor SwiftDataSplitGroupRepository: SplitGroupRepository {
             createdAt: group.createdAt,
             updatedAt: group.updatedAt
         )
+        model.currencyCode = group.currencyCode
         modelContext.insert(model)
         try modelContext.save()
     }
@@ -96,6 +97,8 @@ public actor SwiftDataSplitGroupRepository: SplitGroupRepository {
             createdAt: expense.createdAt,
             updatedAt: expense.updatedAt
         )
+        model.currencyCode = expense.currencyCode
+        model.exchangeRate = expense.exchangeRate
         modelContext.insert(model)
         try modelContext.save()
     }

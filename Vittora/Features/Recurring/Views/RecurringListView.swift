@@ -202,7 +202,7 @@ struct RecurringListView: View {
                             .vListContentTint()
                         }
                         .vListSelectionTint()
-                        #if os(iOS)
+                        #if os(iOS) || os(visionOS)
                         .listStyle(.insetGrouped)
                         #else
                         .listStyle(.inset)
@@ -250,7 +250,7 @@ struct RecurringListView: View {
                 Text(String(localized: "This \(rule.templateAmount.formatted(currencyCode: currencyCode)) rule will stop posting transactions. Transactions it has already created are kept. This cannot be undone."))
             }
         }
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .navigationBarTitleDisplayMode(dynamicTypeSize.isAccessibilitySize ? .inline : .large)
         #endif
         .toolbar {

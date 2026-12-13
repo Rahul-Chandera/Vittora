@@ -6,9 +6,10 @@ import AppKit
 #endif
 
 struct TransactionCSVImportView: View {
-    /// CSV, plus bank statement files: OFX and QFX (most US banks, Quicken) and QIF.
-    static let importableTypes: [UTType] = [.commaSeparatedText, .plainText, .text]
-        + ["ofx", "qfx", "qif"].compactMap { UTType(filenameExtension: $0) }
+    /// CSV, plus bank statement files: OFX and QFX (most US banks, Quicken), QIF, PDF
+    /// statements, and Excel downloads.
+    static let importableTypes: [UTType] = [.commaSeparatedText, .plainText, .text, .pdf]
+        + ["ofx", "qfx", "qif", "xlsx", "xls"].compactMap { UTType(filenameExtension: $0) }
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dependencies) private var dependencies
@@ -18,7 +19,7 @@ struct TransactionCSVImportView: View {
     let onComplete: () -> Void
 
     @State private var vm: TransactionCSVImportViewModel?
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     @State private var showFilePicker = false
     #endif
 
@@ -32,7 +33,7 @@ struct TransactionCSVImportView: View {
                 }
             }
             .navigationTitle(String(localized: "Import Transactions"))
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
@@ -102,7 +103,7 @@ struct TransactionCSVImportView: View {
                 }
 
                 Section(header: VFormSectionHeader(String(localized: "File"))) {
-                    #if os(iOS)
+                    #if os(iOS) || os(visionOS)
                     Button(String(localized: "Choose File")) {
                         showFilePicker = true
                     }
@@ -123,6 +124,16 @@ struct TransactionCSVImportView: View {
                         Text(fileName)
                             .font(VTypography.caption1)
                             .foregroundStyle(VColors.textSecondary)
+                    }
+
+                    if vm.needsPassword {
+                        SecureField(String(localized: "PDF password"), text: Bindable(vm).pdfPassword)
+                            .textContentType(.password)
+                            .onSubmit { Task { await vm.refreshPreview() } }
+                        Button(String(localized: "Open PDF")) {
+                            Task { await vm.refreshPreview() }
+                        }
+                        .disabled(vm.pdfPassword.isEmpty || vm.isLoading)
                     }
                 }
 

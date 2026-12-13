@@ -19,7 +19,7 @@ struct DocumentPreviewView: View {
             previewContent
                 .ignoresSafeArea()
                 .navigationTitle(item.fileName)
-                #if os(iOS)
+                #if os(iOS) || os(visionOS)
                 .navigationBarTitleDisplayMode(.inline)
                 #endif
                 .toolbar {
@@ -52,7 +52,7 @@ struct DocumentPreviewView: View {
 
     @ViewBuilder
     private var imagePreview: some View {
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         if let image = UIImage(data: item.data) {
             ScrollView([.horizontal, .vertical]) {
                 Image(uiImage: image)
@@ -106,7 +106,7 @@ struct DocumentPreviewView: View {
     }
 }
 
-#if os(iOS)
+#if os(iOS) || os(visionOS)
 import UIKit
 
 struct PDFPreviewRepresentable: UIViewRepresentable {
