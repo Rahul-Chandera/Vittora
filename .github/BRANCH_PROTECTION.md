@@ -18,7 +18,12 @@ settings it matches nothing and should be removed by hand.
    three parallel `test (…)` matrix legs, and `build-and-test` fails unless all of them pass.
    Keep requiring only `build-and-test` — requiring the individual legs by name would need a
    protection edit every time the matrix changes.
-5. Enable **Require branches to be up to date before merging** (recommended).
+5. Leave **Require branches to be up to date before merging** off (turned off 2026-12-15).
+   With it on, every merge leaves the other open PRs behind, and auto-merge waits until someone
+   updates each one by hand — #345 sat for over a day that way. GitHub's merge queue would fix
+   this properly, but it is only offered on organization-owned repositories. The cost: two PRs
+   that pass separately can still break once combined, and that shows up in CI on `develop`
+   after the merge, not before.
 6. Save.
 
 ## What CI runs
