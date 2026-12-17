@@ -12,8 +12,8 @@ struct LaunchPromotionTests {
     func eligibleDownload() throws {
         let downloaded = try date("2026-12-20T09:00:00Z")
         #expect(LaunchPromotion.isActive(originalPurchaseDate: downloaded, now: try date("2027-01-10T00:00:00Z")))
-        #expect(LaunchPromotion.isActive(originalPurchaseDate: downloaded, now: try date("2027-02-16T11:59:59Z")))
-        #expect(!LaunchPromotion.isActive(originalPurchaseDate: downloaded, now: try date("2027-02-16T12:00:00Z")))
+        #expect(LaunchPromotion.isActive(originalPurchaseDate: downloaded, now: try date("2027-03-01T11:59:59Z")))
+        #expect(!LaunchPromotion.isActive(originalPurchaseDate: downloaded, now: try date("2027-03-01T12:00:00Z")))
     }
 
     @Test("existing users from before the campaign qualify")
@@ -24,13 +24,13 @@ struct LaunchPromotionTests {
         ))
     }
 
-    @Test("2 January late evening anywhere still counts; 3 January does not")
+    @Test("30 December late evening anywhere still counts; 31 December does not")
     func cutoffBoundary() throws {
         let now = try date("2027-01-20T00:00:00Z")
-        // 23:30 on 2 January in Hawaii (UTC-10).
-        #expect(LaunchPromotion.isActive(originalPurchaseDate: try date("2027-01-03T09:30:00Z"), now: now))
-        // Noon UTC on 3 January is 3 January everywhere.
-        #expect(!LaunchPromotion.isActive(originalPurchaseDate: try date("2027-01-03T12:00:00Z"), now: now))
+        // 23:30 on 30 December in Hawaii (UTC-10).
+        #expect(LaunchPromotion.isActive(originalPurchaseDate: try date("2026-12-31T09:30:00Z"), now: now))
+        // Noon UTC on 31 December is 31 December everywhere.
+        #expect(!LaunchPromotion.isActive(originalPurchaseDate: try date("2026-12-31T12:00:00Z"), now: now))
         #expect(!LaunchPromotion.isActive(originalPurchaseDate: try date("2027-01-10T00:00:00Z"), now: now))
     }
 

@@ -3,17 +3,17 @@ import StoreKit
 import UserNotifications
 
 /// Winter 2026 launch campaign: anyone whose Apple Account first downloaded Vittora before
-/// 3 January 2027 has Vittora Pro free until 15 February 2027. Existing users qualify too.
+/// 31 December 2026 has Vittora Pro free until the end of 28 February 2027. Existing users qualify too.
 ///
 /// Eligibility comes from `AppTransaction.originalPurchaseDate`, Apple's signed record of the
 /// account's first download. It survives delete-and-reinstall, needs no server, and a user
 /// cannot change it. Paid entitlements are untouched: this only adds a second way for
 /// `FeatureGate.isProUnlocked` to answer yes.
 nonisolated enum LaunchPromotion {
-    /// "Before 3 January" in every time zone: midnight at UTC-12, the last place it ends.
-    static let downloadCutoff = Date(timeIntervalSince1970: 1_798_977_600) // 2027-01-03T12:00:00Z
-    /// Through the end of 15 February in every time zone, by the same rule.
-    static let endDate = Date(timeIntervalSince1970: 1_802_779_200) // 2027-02-16T12:00:00Z
+    /// "Before 31 December" in every time zone: midnight at UTC-12, the last place it ends.
+    static let downloadCutoff = Date(timeIntervalSince1970: 1_798_718_400) // 2026-12-31T12:00:00Z
+    /// Through the end of 28 February in every time zone, by the same rule.
+    static let endDate = Date(timeIntervalSince1970: 1_803_902_400) // 2027-03-01T12:00:00Z
 
     static func isActive(originalPurchaseDate: Date?, now: Date) -> Bool {
         guard let originalPurchaseDate else { return false }
@@ -21,9 +21,9 @@ nonisolated enum LaunchPromotion {
     }
 
     /// The last free day, as users read it. Built from calendar components rather than from
-    /// `endDate`, which would show 16 February in time zones ahead of UTC-12.
+    /// `endDate`, which would show 1 March in time zones ahead of UTC-12.
     static var lastDayText: String {
-        let components = DateComponents(calendar: .current, year: 2027, month: 2, day: 15, hour: 12)
+        let components = DateComponents(calendar: .current, year: 2027, month: 2, day: 28, hour: 12)
         let day = components.date ?? endDate
         return day.formatted(.dateTime.day().month(.wide).year())
     }
@@ -74,7 +74,7 @@ nonisolated struct LaunchPromotionStore: Sendable {
         guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional
         else { return }
 
-        let fire = DateComponents(year: 2027, month: 2, day: 8, hour: 10)
+        let fire = DateComponents(year: 2027, month: 2, day: 21, hour: 10)
         guard let fireDate = Calendar.current.date(from: fire), fireDate > .now else { return }
 
         let content = UNMutableNotificationContent()
