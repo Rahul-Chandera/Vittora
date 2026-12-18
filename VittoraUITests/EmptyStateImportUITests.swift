@@ -125,6 +125,9 @@ final class EmptyStateImportUITests: XCTestCase {
 
         app.navigationBars["Import Transactions"].buttons["Import"].tap()
         XCTAssertTrue(UITestSupport.waitForTransactionRowCount(in: app, 3, timeout: 15), "three valid rows should land")
+        let titledByPayee = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label BEGINSWITH %@", "Green Basket Market")).firstMatch
+        XCTAssertTrue(titledByPayee.waitForExistence(timeout: 5), "imported rows should be titled by payee, not \"Transaction\"")
 
         // Again, now from the list's own menu: every row is a duplicate.
         app.buttons["transaction-overflow-menu"].firstMatch.tap()

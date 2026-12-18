@@ -486,6 +486,7 @@ struct TransactionListView: View {
         let row = TransactionRowView(
             transaction: transaction,
             category: vm.category(for: transaction),
+            payeeName: vm.payeeName(for: transaction),
             currencyCode: currencyCode,
             showSelection: vm.isMultiSelectMode,
             isSelected: vm.selectedTransactionIDs.contains(transaction.id)

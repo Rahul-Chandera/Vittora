@@ -26,7 +26,8 @@ extension DependencyContainer {
                 categoryRepository: categoryRepository,
                 ledgerWriting: ledgerWriteStore
             ),
-            categoryRepository: categoryRepository
+            categoryRepository: categoryRepository,
+            payeeRepository: payeeRepository
         )
     }
 
