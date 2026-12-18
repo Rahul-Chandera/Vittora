@@ -35960,6 +35960,22 @@
         }
       }
     },
+    "Import a statement" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importar un estado de cuenta"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्टेटमेंट इम्पोर्ट करें"
+          }
+        }
+      }
+    },
     "Log Expense from Message" : {
       "localizations" : {
         "es" : {

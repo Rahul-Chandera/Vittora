@@ -160,6 +160,46 @@ Audience: people who will not link a bank account to a finance app.
 
 ---
 
+## 5. India – UPI statement import (1.9.1)
+
+Reference name: `India – UPI import` · Deep link: **none** (not the add-expense
+link: this page's story is import, and the link would open a blank expense form).
+
+Audience: India ad traffic. People who pay by UPI and want to see where it went,
+without a bank login.
+
+**Screenshots:** `Marketing/ASO-1.9.1/final/cpp-india-en/` for the English
+localizations, `final/cpp-india-hi/` for Hindi. Upload `iphone-63` to the
+custom page's iPhone tab (it rejects 6.9"), then `ipad-13`. Six slides, in file
+order: payment list, statement import preview, budgets, Assign Money, household,
+Year in Review. All rupees; the import preview is a fictional statement (five
+UPI payments, ₹1,500), never a real one. Made by `capture_screenshots.sh … IN`
+and `Scripts/store/make_aso.py`.
+
+| Localization | Screenshots |
+|---|---|
+| English (U.S.) | `cpp-india-en` |
+| English (U.K.) | `cpp-india-en` |
+| Hindi | `cpp-india-hi` |
+
+**English (U.S.) / English (U.K.)**
+- Promotional text:
+  ```
+  Review UPI payments from a bank statement, check payee names and set a monthly budget. Import a file yourself. No bank login or OTP required.
+  ```
+
+**Hindi**
+- Promotional text:
+  ```
+  बैंक स्टेटमेंट से UPI पेमेंट जाँचें, पाने वालों के नाम देखें और महीने का बजट बनाएँ। फ़ाइल खुद इम्पोर्ट करें। बैंक लॉगिन या OTP की ज़रूरत नहीं।
+  ```
+
+Claims: import reads a CSV, Excel or PDF statement the user downloads; no bank
+connection, no OTP, nothing uploaded. Names no bank and claims no bank coverage.
+No offer or price in the screenshots.
+
+---
+
 ## Where to use each URL
 
 | Page | Use it on | URL |
@@ -168,5 +208,6 @@ Audience: people who will not link a bank account to a finance app.
 | Tax – UK, Canada, Australia | vittora.app/tax-planning (UK/CA/AU cards) | https://apps.apple.com/us/app/vittora/id6762046016?ppid=fe2bcb79-1198-4ce9-b7d1-85b9b256c6eb |
 | Household budgets | vittora.app/features (Share section) | https://apps.apple.com/us/app/vittora/id6762046016?ppid=4a4349f2-693b-4b8a-9862-953255476975 |
 | Private – no bank login | vittora.app/security, "no bank login" guides | https://apps.apple.com/us/app/vittora/id6762046016?ppid=51712ce5-3c9d-4ac6-afab-ed77fd72487d |
+| India – UPI import | India ads | (after approval) |
 
 Watch App Analytics › Acquisition per page for 2–4 weeks before adding more.

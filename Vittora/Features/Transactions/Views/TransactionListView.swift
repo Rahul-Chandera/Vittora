@@ -128,6 +128,12 @@ struct TransactionListView: View {
             }
         }
         .accessibilityIdentifier("transaction-list-root")
+        // Here rather than on the list: the empty state opens it too.
+        .sheet(isPresented: $showCSVImport) {
+            TransactionCSVImportView {
+                Task { await vm?.loadTransactions() }
+            }
+        }
         .advertisesHandoff(transactionListHandoffRoute)
         .task {
             if vm == nil {
@@ -389,11 +395,6 @@ struct TransactionListView: View {
                 .accessibilityLabel(String(localized: "More transaction actions"))
             }
         }
-        .sheet(isPresented: $showCSVImport) {
-            TransactionCSVImportView {
-                Task { await vm.loadTransactions() }
-            }
-        }
         #if os(iOS)
         .sheet(isPresented: $showWalletImport) {
             AppleWalletImportView {
@@ -542,7 +543,12 @@ struct TransactionListView: View {
             title: String(localized: "No transactions"),
             subtitle: String(localized: "Add your first transaction to get started"),
             actionLabel: String(localized: "Add Transaction"),
-            action: { navigateDestination = .addTransaction }
+            action: { navigateDestination = .addTransaction },
+            // The list's overflow menu, the other way into import, only exists once
+            // there are rows, so a new user with a statement had no way in.
+            secondaryActionLabel: String(localized: "Import a statement"),
+            secondaryActionIdentifier: "transaction-empty-import",
+            secondaryAction: { showCSVImport = true }
         )
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(VColors.groupedBackground)
