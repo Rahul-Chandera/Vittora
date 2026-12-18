@@ -84,6 +84,7 @@ struct TransactionCSVImportView: View {
                             Text(profile.displayName).tag(profile)
                         }
                     }
+                    .accessibilityIdentifier("csv-import-profile-picker")
                     .onChange(of: vm.profile) { _, _ in
                         Task { await vm.refreshPreview() }
                     }
@@ -105,8 +106,15 @@ struct TransactionCSVImportView: View {
                 Section(header: VFormSectionHeader(String(localized: "File"))) {
                     #if os(iOS) || os(visionOS)
                     Button(String(localized: "Choose File")) {
+                        #if DEBUG
+                        if let fixture = UITestImportFixture.current {
+                            Task { await vm.loadCSV(data: fixture.data, fileName: fixture.fileName) }
+                            return
+                        }
+                        #endif
                         showFilePicker = true
                     }
+                    .accessibilityIdentifier("csv-import-choose-file")
                     .fileImporter(
                         isPresented: $showFilePicker,
                         allowedContentTypes: Self.importableTypes,

@@ -371,6 +371,7 @@ struct TransactionListView: View {
                     } label: {
                         Label(String(localized: "Import Transactions"), systemImage: "square.and.arrow.down")
                     }
+                    .accessibilityIdentifier("transaction-csv-import")
                     #if os(iOS)
                     if AppleWalletService.isEntryVisible {
                         Button {
