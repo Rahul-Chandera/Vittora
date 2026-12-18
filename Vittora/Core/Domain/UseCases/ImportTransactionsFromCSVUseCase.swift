@@ -19,6 +19,9 @@ enum CSVImportError: LocalizedError, Sendable {
     case emptyFile
     case unsupportedFormat
     case missingAccount
+    case legacyExcel
+    case passwordRequired
+    case wrongPassword
 
     var errorDescription: String? {
         switch self {
@@ -28,6 +31,12 @@ enum CSVImportError: LocalizedError, Sendable {
             String(localized: "We couldn't read this file with the chosen format. Check the format, or try another export from your bank.")
         case .missingAccount:
             String(localized: "Choose an account before importing.")
+        case .legacyExcel:
+            String(localized: "Vittora couldn't read this older Excel file (.xls). If it has a password, or it's from Excel 95 or earlier, open it in Numbers or Excel and save it as .xlsx or CSV, or download the statement as a PDF.")
+        case .passwordRequired:
+            String(localized: "This PDF is password protected. Enter its password to read it.")
+        case .wrongPassword:
+            String(localized: "That password didn't open the PDF. Banks often build it from your name, date of birth or customer ID; the email the statement came with usually says how.")
         }
     }
 }
@@ -53,9 +62,24 @@ struct ImportTransactionsFromCSVUseCase: Sendable {
     nonisolated func preview(
         csvData: Data,
         profile: CSVImportProfile,
+        password: String? = nil,
         locale: Locale = .current
     ) throws -> CSVImportPreview {
         switch profile {
+        case .pdf:
+            let lines: [String]
+            do {
+                lines = try PDFStatementParser.lines(from: csvData, password: password)
+            } catch {
+                switch error {
+                case .unreadable: throw CSVImportError.unsupportedFormat
+                case .passwordRequired: throw CSVImportError.passwordRequired
+                case .wrongPassword: throw CSVImportError.wrongPassword
+                }
+            }
+            let parsed = PDFStatementParser.parse(lines: lines, locale: locale)
+            guard !parsed.rows.isEmpty || parsed.invalidCount > 0 else { throw CSVImportError.unsupportedFormat }
+            return CSVImportPreview(rows: parsed.rows, invalidRowCount: parsed.invalidCount, mapping: nil)
         case .ofx, .qif:
             let text = try decodedText(csvData)
             let parsed = profile == .ofx
@@ -101,9 +125,10 @@ struct ImportTransactionsFromCSVUseCase: Sendable {
         profile: CSVImportProfile,
         accountID: UUID,
         currencyCode: String,
+        password: String? = nil,
         locale: Locale = .current
     ) async throws -> CSVImportResult {
-        let preview = try preview(csvData: csvData, profile: profile, locale: locale)
+        let preview = try preview(csvData: csvData, profile: profile, password: password, locale: locale)
         var payeesByName = try await loadPayeeLookup()
         let categoriesByName = try await loadCategoryLookup()
 
@@ -180,9 +205,23 @@ struct ImportTransactionsFromCSVUseCase: Sendable {
         return text
     }
 
+    /// CSV text, or a bank's "Excel" download: an .xlsx workbook, an Excel 97 .xls, or an
+    /// HTML table saved as .xls. The file's bytes decide, not its name.
     nonisolated private func parseGrid(from csvData: Data) throws -> [[String]] {
+        if SpreadsheetReader.isLegacyExcel(csvData) {
+            guard let rows = LegacyExcelReader.rows(from: csvData) else { throw CSVImportError.legacyExcel }
+            guard !rows.isEmpty else { throw CSVImportError.emptyFile }
+            return rows
+        }
+        if SpreadsheetReader.isXLSX(csvData) {
+            guard let rows = SpreadsheetReader.xlsxRows(from: csvData) else { throw CSVImportError.unsupportedFormat }
+            guard !rows.isEmpty else { throw CSVImportError.emptyFile }
+            return rows
+        }
         let text = try decodedText(csvData)
-        let grid = CSVParser.parse(text)
+        let grid = text.range(of: "<table", options: .caseInsensitive) != nil
+            ? SpreadsheetReader.htmlTableRows(from: text)
+            : CSVParser.parse(text)
         guard !grid.isEmpty else { throw CSVImportError.emptyFile }
         return grid
     }

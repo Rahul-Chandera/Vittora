@@ -32,7 +32,7 @@ struct TaxBreakdownView: View {
             }
             .background(VColors.groupedBackground)
             .navigationTitle(String(localized: "Tax Breakdown"))
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {

@@ -82,7 +82,7 @@ private struct BalanceRow: View {
 
             Spacer()
 
-            VAmountText(expense: balance.amount, size: .body)
+            VAmountText(expense: balance.amount, currencyCode: currencyCode, size: .body)
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .ignore)

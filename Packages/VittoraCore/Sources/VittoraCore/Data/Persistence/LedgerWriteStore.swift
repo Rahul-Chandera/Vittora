@@ -481,6 +481,7 @@ public actor LedgerWriteStore: LedgerWriting {
             transferPairID: entity.transferPairID,
             transferDirection: entity.transferDirection,
             categorySuggestion: entity.categorySuggestion,
+            gstAmount: entity.gstAmount,
             externalID: entity.externalID ?? UUID().uuidString
         )
     }

@@ -1,5 +1,7 @@
 # App Store Metadata — hi (Hindi)
 
+**Refreshed 2026-12-09 for 1.9.0.** Promotional text rewritten for 1.9.0; PDF and Excel added to the statement-import line (#335); Apple Vision Pro added to the device list (the Mac tab: to the closing cross-sell line). Lines trimmed to fit where the additions pushed past 4000. The visionOS tab is `metadata-visionos.md`.
+
 **Refreshed 2026-12-05 for 1.8.2.** Same additions as en-IN (अपने पैसों के बारे में पूछें, पैसे बाँटें, शॉर्टकट्स में खर्च दर्ज करें, बैंक स्टेटमेंट, कई मुद्राएँ, CA फ़ाइलिंग पैक), with the catalogue's own names. Existing lines tightened to fit.
 
 **Refreshed 2026-10-06 for 1.8.0 (build 13).** Promotional text and Description now cover the 1.8.0 feature set: tax estimates for five countries, household sharing, sinking funds, sub-categories, the financial health score, spending outlook and what-if, net worth over time, the unusual-spending and budget insights, Live Activities, the interactive widget, Watch voice entry, multi-page scanning, on-device category suggestions and the Apple Intelligence month summary. AI is named only for those last two ("on supported devices"); the health score, outlook and insights are rules-based. Vittora Pro is named only where a feature is Pro, and household sharing is free. Apple Wallet import is not mentioned (ships dark).
@@ -43,24 +45,24 @@ Vittora: पर्सनल फाइनेंस
 बजट, टैक्स और रोज़ के खर्च
 ```
 
-## Promotional Text (170 max — 159)
+## Promotional Text (170 max — 163)
 
 ```
-1.8.2 में नया: अपने पैसों के बारे में अपने शब्दों में पूछें, आपके CA के लिए फ़ाइलिंग पैक, और बैंक स्टेटमेंट इम्पोर्ट। कोई बैंक लिंकिंग नहीं, कोई विज्ञापन नहीं।
+1.9.0 में नया: PDF और Excel में बैंक स्टेटमेंट इम्पोर्ट, व्यावसायिक खर्चों पर चुकाया GST तिमाही के हिसाब से, और Apple Vision Pro पर Vittora। कोई बैंक लिंकिंग नहीं।
 ```
 
-## Description (4000 max — 3958)
+## Description (4000 max — 3988)
 
 ```
 Vittora वह पर्सनल फाइनेंस ऐप है जो आपसे कभी बैंक का पासवर्ड या OTP नहीं माँगती।
 
-कोई बैंक लिंकिंग नहीं। कोई अकाउंट एग्रीगेटर आपके स्टेटमेंट नहीं पढ़ता। आप जो खर्च करते हैं वह आप दर्ज करते हैं, और सब कुछ आपके निजी iCloud में रहता है — एन्क्रिप्टेड, iPhone, iPad, Apple Watch और Mac पर सिंक, और ऑफ़लाइन भी पूरी तरह काम करता है।
+कोई बैंक लिंकिंग नहीं। कोई अकाउंट एग्रीगेटर आपके स्टेटमेंट नहीं पढ़ता। आप जो खर्च करते हैं वह आप दर्ज करते हैं, और सब कुछ आपके निजी iCloud में रहता है — एन्क्रिप्टेड, iPhone, iPad, Apple Watch, Mac और Apple Vision Pro पर सिंक, और ऑफ़लाइन भी पूरी तरह काम करता है।
 
 हर रुपया ट्रैक करें
 • सेकंडों में खर्च, आय और ट्रांसफ़र दर्ज करें — UPI, कार्ड या कैश
 • कैटेगरी सुझाव जो आपकी अपनी हिस्ट्री से सीखते हैं, आपके डिवाइस पर ही
 • कैटेगरी और उप-श्रेणियाँ, पेयी, अकाउंट और पेमेंट मेथड
-• बैंक स्टेटमेंट इम्पोर्ट करें (OFX, QIF या CSV); UPI के लंबे विवरण पेयी के नाम में बदल जाते हैं
+• बैंक स्टेटमेंट इम्पोर्ट करें (PDF, Excel, OFX, QIF या CSV); UPI के लंबे विवरण पेयी के नाम में बदल जाते हैं
 • कई मुद्राओं के अकाउंट, आपकी मुख्य मुद्रा में जोड़कर
 • रसीदें और कई पेज वाले दस्तावेज़ स्कैन करें, और कभी भी CSV एक्सपोर्ट करें
 
@@ -136,7 +138,7 @@ Revised 2026-10-12 so each custom product page has its own keyword to claim (App
 
 ## What's New
 
-Use the Hindi section of `WHATS_NEW_1.8.2.md`.
+Use the Hindi section of `WHATS_NEW_1.9.0.md`.
 
 ---
 

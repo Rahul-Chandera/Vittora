@@ -6,7 +6,7 @@ struct DocumentImportView: View {
     @Environment(\.dismiss) private var dismiss
     let onDocumentSelected: (Data, String) -> Void
 
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     @State private var showFilePicker = false
     #endif
     @State private var importError: String?
@@ -26,7 +26,7 @@ struct DocumentImportView: View {
                     .font(VTypography.caption1)
                     .foregroundColor(VColors.textSecondary)
 
-                #if os(iOS)
+                #if os(iOS) || os(visionOS)
                 Button(String(localized: "Choose File")) {
                     showFilePicker = true
                 }
@@ -50,7 +50,7 @@ struct DocumentImportView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(VColors.background)
             .navigationTitle(String(localized: "Import"))
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {

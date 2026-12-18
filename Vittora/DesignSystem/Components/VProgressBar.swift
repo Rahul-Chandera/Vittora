@@ -24,44 +24,36 @@ struct VProgressBar: View {
 
     var body: some View {
         VStack(spacing: VSpacing.sm) {
-            GeometryReader { geometry in
-                ZStack(alignment: .leading) {
-                    // Background track
-                    RoundedRectangle(cornerRadius: VSpacing.cornerRadiusSM)
-                        .fill(VColors.progressTrack)
-                        .frame(height: 8)
-
-                    // Progress fill with gradient
-                    if progress > 0 {
-                        RoundedRectangle(cornerRadius: VSpacing.cornerRadiusSM)
-                            .fill(progressGradient)
-                            .frame(width: max(0, progress * geometry.size.width), height: 8)
-                            .if(animated && !reduceMotion) { view in
-                                view.animation(.easeInOut(duration: 0.6), value: progress)
-                            }
-                    }
-
+            // ponytail: no GeometryReader. A List re-measures every row at each Dynamic Type
+            // step, and a GeometryReader per card made the Budgets accessibility audit the
+            // slowest screen (it hit XCTest's 15 s limit). The fill is a Shape sized by its rect.
+            RoundedRectangle(cornerRadius: VSpacing.cornerRadiusSM)
+                .fill(VColors.progressTrack)
+                .overlay(alignment: .leading) {
+                    ProgressFill(fraction: min(max(progress, 0), 1), cornerRadius: VSpacing.cornerRadiusSM)
+                        .fill(progressGradient)
+                        .if(animated && !reduceMotion) { view in
+                            view.animation(.easeInOut(duration: 0.6), value: progress)
+                        }
+                }
+                .overlay(alignment: .trailing) {
                     // Status indicator (non-color signal for warning/danger/overflow)
                     if progress >= 0.75 {
-                        HStack {
-                            Spacer()
-                            Image(systemName: progress > 1.0 ? "exclamationmark.circle.fill" : "exclamationmark.triangle.fill")
-                                .font(VTypography.caption1Bold)
-                                .foregroundColor(statusColor)
-                                .padding(.horizontal, VSpacing.xs)
-                                .accessibilityLabel(progress > 1.0
-                                    ? String(localized: "Over budget")
-                                    : progress >= 0.9
-                                        ? String(localized: "Near limit")
-                                        : String(localized: "Approaching limit"))
-                        }
+                        Image(systemName: progress > 1.0 ? "exclamationmark.circle.fill" : "exclamationmark.triangle.fill")
+                            .font(VTypography.caption1Bold)
+                            .foregroundColor(statusColor)
+                            .padding(.horizontal, VSpacing.xs)
+                            .accessibilityLabel(progress > 1.0
+                                ? String(localized: "Over budget")
+                                : progress >= 0.9
+                                    ? String(localized: "Near limit")
+                                    : String(localized: "Approaching limit"))
                     }
                 }
-            }
-            .frame(height: 8)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(String(localized: "Budget progress"))
-            .accessibilityValue(accessibilityStatusLabel)
+                .frame(height: 8)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(String(localized: "Budget progress"))
+                .accessibilityValue(accessibilityStatusLabel)
 
             if showLabel {
                 HStack(spacing: VSpacing.md) {
@@ -151,6 +143,24 @@ struct VProgressBar: View {
                 endPoint: .trailing
             )
         }
+    }
+}
+
+/// The filled part of the bar: a rounded rect `fraction` of the available width.
+nonisolated private struct ProgressFill: Shape {
+    var fraction: CGFloat
+    let cornerRadius: CGFloat
+
+    var animatableData: CGFloat {
+        get { fraction }
+        set { fraction = newValue }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        guard fraction > 0 else { return Path() }
+        var fill = rect
+        fill.size.width = rect.width * fraction
+        return Path(roundedRect: fill, cornerRadius: cornerRadius)
     }
 }
 

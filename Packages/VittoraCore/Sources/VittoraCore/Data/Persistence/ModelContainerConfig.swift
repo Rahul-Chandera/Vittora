@@ -5,7 +5,7 @@ import os
 public enum ModelContainerConfig {
     /// All SwiftData model types registered in the app (current schema version).
     public nonisolated static var allModels: [any PersistentModel.Type] {
-        VittoraSchemaV9.models
+        VittoraSchemaV11.models
     }
 
     /// Create the shared model container using a versioned schema baseline.
@@ -142,7 +142,7 @@ public enum ModelContainerConfig {
             for url in urls {
                 guard fm.fileExists(atPath: url.path) else { continue }
                 do {
-                    #if os(iOS)
+                    #if os(iOS) || os(visionOS)
                     // .completeUnlessOpen: encrypted when closed, accessible
                     // while the store is open (needed for background CloudKit sync).
                     try fm.setAttributes(

@@ -27,7 +27,7 @@ struct CategoryFormView: View {
             }
         }
         .navigationTitle(editingCategory == nil ? String(localized: "New Category") : String(localized: "Edit Category"))
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .toolbar {

@@ -53,10 +53,12 @@ struct EmergencyFundReportView: View {
         //
         // `.all` rather than `.top`: pinning both ends means a later layout change
         // cannot reintroduce the fade at the other edge.
+        #if !os(visionOS)
         .scrollEdgeEffectStyle(.hard, for: .all)
+        #endif
         .background(VColors.groupedBackground)
         .navigationTitle(String(localized: "Emergency Fund"))
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .task {

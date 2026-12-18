@@ -8,7 +8,7 @@ import SwiftUI
 /// for it. On iOS it arrives at the SCENE delegate, not the app delegate, once
 /// the app uses scenes; a cold launch from the link delivers it in the
 /// connection options instead of the callback, so both are handled.
-#if os(iOS)
+#if os(iOS) || os(visionOS)
 final class VittoraAppDelegate: NSObject, UIApplicationDelegate {
     func application(
         _ application: UIApplication,

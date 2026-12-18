@@ -12,7 +12,7 @@ struct SplitGroupExportDocument: View {
     let currencyCode: String
 
     private var totalTracked: Decimal {
-        (outstandingExpenses + settledExpenses).reduce(Decimal(0)) { $0 + $1.amount }
+        (outstandingExpenses + settledExpenses).reduce(Decimal(0)) { $0 + $1.amountInGroupCurrency }
     }
 
     var body: some View {
@@ -116,8 +116,15 @@ struct SplitGroupExportDocument: View {
                         .foregroundStyle(Color.gray)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    Text(CurrencyFormatter.format(expense.amount, currencyCode: currencyCode))
-                        .font(.caption)
+                    VStack(alignment: .trailing, spacing: 2) {
+                        Text(CurrencyFormatter.format(expense.amount, currencyCode: expense.currencyCode ?? currencyCode))
+                            .font(.caption)
+                        if expense.isConverted {
+                            Text(String(localized: "≈ \(CurrencyFormatter.format(expense.amountInGroupCurrency, currencyCode: currencyCode))"))
+                                .font(.caption2)
+                                .foregroundStyle(Color.gray)
+                        }
+                    }
                 }
             }
         }

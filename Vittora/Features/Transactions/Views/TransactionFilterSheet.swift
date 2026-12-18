@@ -94,7 +94,7 @@ struct TransactionFilterSheet: View {
                         TextField(String(localized: "Min"), text: Bindable(localVM).amountMin, prompt: Text(String(localized: "Min")).foregroundStyle(VColors.placeholderText))
                             .vFormField()
                             .accessibilityIdentifier("transaction-filter-min-field")
-                            #if os(iOS)
+                            #if os(iOS) || os(visionOS)
                             .keyboardType(.decimalPad)
                             .textContentType(nil)
                             #endif
@@ -102,7 +102,7 @@ struct TransactionFilterSheet: View {
                         TextField(String(localized: "Max"), text: Bindable(localVM).amountMax, prompt: Text(String(localized: "Max")).foregroundStyle(VColors.placeholderText))
                             .vFormField()
                             .accessibilityIdentifier("transaction-filter-max-field")
-                            #if os(iOS)
+                            #if os(iOS) || os(visionOS)
                             .keyboardType(.decimalPad)
                             .textContentType(nil)
                             #endif
@@ -112,7 +112,7 @@ struct TransactionFilterSheet: View {
             }
             .vListSelectionTint()
             .accessibilityIdentifier("transaction-filter-sheet")
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .navigationTitle(String(localized: "Filters"))

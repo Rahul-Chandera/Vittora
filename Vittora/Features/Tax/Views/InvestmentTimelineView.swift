@@ -30,7 +30,7 @@ struct InvestmentTimelineView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(VColors.groupedBackground)
             .navigationTitle(String(localized: "Maturity Timeline"))
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
@@ -91,7 +91,7 @@ struct InvestmentTimelineView: View {
             .vListContentTint()
         }
         .vListSelectionTint()
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .listStyle(.insetGrouped)
         #else
         .listStyle(.inset)

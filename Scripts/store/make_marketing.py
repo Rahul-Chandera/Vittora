@@ -34,13 +34,13 @@ PALETTE = {
     "assignmoney":          {"top": (248, 245, 236), "bottom": (238, 229, 210), "glow": (214, 178, 106)},
 }
 
-# Upload order of the iPhone, iPad and Mac galleries (1.8.2). Raw captures keep
+# Upload order of the iPhone, iPhone Duo, iPad and Mac galleries (1.8.2). Raw captures keep
 # their old names, which make_cpp.py and make_header.py use; framed files are
 # renumbered in this order, and raw captures not listed here are not framed.
 # Budgets and Cash Flow Forecast made way for Ask and Assign Money.
 GALLERY = ["01-dashboard", "ask", "assignmoney", "02-transactions", "04-household",
            "05-tax", "06-healthscore", "07-networth", "09-reports", "10-yearinreview"]
-GALLERY_SETS = ("iphone-69", "iphone-65", "ipad-13", "mac")
+GALLERY_SETS = ("iphone-69", "iphone-65", "ipad-13", "mac", "duo-outer", "duo-inner")
 
 
 def gallery_name(index, key):

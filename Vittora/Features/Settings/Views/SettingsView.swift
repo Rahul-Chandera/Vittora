@@ -79,7 +79,9 @@ struct SettingsView: View {
                                 title: String(localized: "Vittora Pro"),
                                 value: dependencies.purchaseService.level == .pro
                                     ? String(localized: "Active")
-                                    : String(localized: "Upgrade")
+                                    : dependencies.purchaseService.isLaunchPromotionActive
+                                        ? String(localized: "Free until \(LaunchPromotion.lastDayText)")
+                                        : String(localized: "Upgrade")
                             )
                         }
                         .buttonStyle(.plain)
@@ -385,7 +387,7 @@ struct SettingsView: View {
                             // On macOS the grouped form renders the title as a
                             // redundant leading label next to the caption above.
                             .labelsHidden()
-                            #if os(iOS)
+                            #if os(iOS) || os(visionOS)
                             .textInputAutocapitalization(.characters)
                             #endif
                             .autocorrectionDisabled()
@@ -408,7 +410,7 @@ struct SettingsView: View {
             }
             .vListSelectionTint()
             .navigationTitle(String(localized: "Delete All Data"))
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {

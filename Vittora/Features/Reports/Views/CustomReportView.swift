@@ -34,7 +34,7 @@ struct CustomReportView: View {
         }
         .background(VColors.groupedBackground)
         .navigationTitle(String(localized: "Custom Report"))
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .toolbar {

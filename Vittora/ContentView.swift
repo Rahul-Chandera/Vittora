@@ -39,7 +39,7 @@ struct ContentView: View {
             get: { appState.watchBridgeErrorMessage },
             set: { appState.watchBridgeErrorMessage = $0 }
         ))
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .onAppear {
             KeyboardDismissGesture.installIfNeeded()
         }
@@ -78,7 +78,7 @@ struct ContentView: View {
     }
 }
 
-private struct PrivacyShieldOverlay: View {
+struct PrivacyShieldOverlay: View {
     var body: some View {
         ZStack {
             Rectangle()

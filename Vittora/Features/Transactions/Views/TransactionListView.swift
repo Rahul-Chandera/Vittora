@@ -40,7 +40,7 @@ struct TransactionListView: View {
         #endif
     }
 
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     private static let minimumSplitWidth: CGFloat = 700
     #endif
 
@@ -61,7 +61,7 @@ struct TransactionListView: View {
             }
         }
         .navigationTitle(String(localized: "Transactions"))
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { containerWidth = $0 }
         .onChange(of: prefersSplitDetail) { _, split in
             // iPhone Duo changes width every time it folds. Carry the open
@@ -166,7 +166,7 @@ struct TransactionListView: View {
         }
         .navigationDestination(item: $navigateDestination) { dest in
             NavigationDestinationView(destination: dest)
-                #if os(iOS)
+                #if os(iOS) || os(visionOS)
                 // The list under a pushed screen gets no geometry updates, so
                 // measure here too. Otherwise iPad portrait (sidebar open, too
                 // narrow to split) pushed the detail, and rotating to landscape
@@ -309,7 +309,7 @@ struct TransactionListView: View {
                 }
             }
         }
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .listStyle(.insetGrouped)
         #else
         .listStyle(.inset)
@@ -416,7 +416,7 @@ struct TransactionListView: View {
         }
         .if(!vm.selectedTransactionIDs.isEmpty) { view in
             view.toolbar {
-                #if os(iOS)
+                #if os(iOS) || os(visionOS)
                 // Separate items, not an HStack in one: the system never moves a
                 // custom view into iPhone Duo's vertical bar.
                 ToolbarItem(placement: .bottomBar) {

@@ -43,7 +43,7 @@ struct TagInputView: View {
                     .vFormField()
                     .font(VTypography.body)
                     .foregroundColor(VColors.textPrimary)
-                    #if os(iOS)
+                    #if os(iOS) || os(visionOS)
                     .textContentType(.none)
                     #endif
                     .onSubmit {

@@ -75,7 +75,7 @@ struct ReportPDFShareLink: View {
         #endif
     }
 
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     @ViewBuilder
     private var iOSExportControl: some View {
         if let exportURL, cachedContentVersion == contentVersion {

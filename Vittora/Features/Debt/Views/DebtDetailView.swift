@@ -58,7 +58,7 @@ struct DebtDetailView: View {
             }
         }
         .navigationTitle(vm?.payee?.name ?? String(localized: "Ledger"))
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .task {

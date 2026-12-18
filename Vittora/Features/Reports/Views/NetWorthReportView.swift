@@ -102,7 +102,7 @@ struct NetWorthReportView: View {
         }
         .background(VColors.groupedBackground)
         .navigationTitle(String(localized: "Net Worth"))
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .task {

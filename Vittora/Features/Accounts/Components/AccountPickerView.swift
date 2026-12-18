@@ -29,7 +29,7 @@ struct AccountPickerView: View {
             }
         }
         .navigationTitle(title)
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .navigationBarTitleDisplayMode(.inline)
         #else
         // macOS sheets resize to the pushed view's ideal size; List reports a

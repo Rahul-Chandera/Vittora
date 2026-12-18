@@ -14,7 +14,7 @@ struct ProfileSettingsView: View {
                 Section {
                     TextField(String(localized: "Your name"), text: $editingName, prompt: Text(String(localized: "Your name")).foregroundStyle(VColors.placeholderText))
                         .vFormField()
-                        #if os(iOS)
+                        #if os(iOS) || os(visionOS)
                         .textContentType(.name)
                         #endif
                 } header: {
@@ -26,7 +26,7 @@ struct ProfileSettingsView: View {
         }
         .vListSelectionTint()
         .navigationTitle(String(localized: "Profile"))
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .onAppear { editingName = vm.userName }
@@ -88,7 +88,7 @@ struct CurrencySettingsView: View {
         }
         .vListSelectionTint()
         .navigationTitle(String(localized: "Currency"))
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
     }
@@ -231,7 +231,7 @@ struct AppearanceSettingsView: View {
         // audit reports as text with no accessible element.
         .safeAreaPadding(.bottom, 72)
         .navigationTitle(String(localized: "Appearance"))
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
         // Apply sits where iOS puts a screen's confirm action, and only while
@@ -409,7 +409,7 @@ struct SecuritySettingsView: View {
         }
         .vListSelectionTint()
         .navigationTitle(String(localized: "Security"))
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .animation(reduceMotion ? nil : .default, value: vm.isAppLockEnabled)
@@ -455,7 +455,7 @@ struct PrivacySearchSettingsView: View {
         }
         .vListSelectionTint()
         .navigationTitle(String(localized: "Search Privacy"))
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
     }
@@ -608,7 +608,7 @@ struct NotificationsSettingsView: View {
         }
         .vListSelectionTint()
         .navigationTitle(String(localized: "Notifications"))
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .animation(reduceMotion ? nil : .default, value: vm.isNotificationsEnabled)
@@ -704,7 +704,7 @@ struct AboutView: View {
                     HStack {
                         Text(String(localized: "Platform"))
                         Spacer()
-                        #if os(iOS)
+                        #if os(iOS) || os(visionOS)
                         Text(String(localized: "iOS"))
                             .foregroundStyle(VColors.textPrimary)
                         #elseif os(macOS)
@@ -751,7 +751,7 @@ struct AboutView: View {
         }
         .vListSelectionTint()
         .navigationTitle(String(localized: "About Vittora"))
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
     }

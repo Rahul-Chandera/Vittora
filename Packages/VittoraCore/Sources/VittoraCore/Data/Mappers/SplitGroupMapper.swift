@@ -6,6 +6,7 @@ public enum SplitGroupMapper {
             id: model.id,
             name: model.name,
             memberIDs: model.memberIDs,
+            currencyCode: model.currencyCode,
             createdAt: model.createdAt,
             updatedAt: model.updatedAt
         )
@@ -14,6 +15,7 @@ public enum SplitGroupMapper {
     public nonisolated static func updateModel(_ model: SDSplitGroup, from entity: SplitGroup) {
         model.name = entity.name
         model.memberIDs = entity.memberIDs
+        model.currencyCode = entity.currencyCode
         model.updatedAt = .now
     }
 }
@@ -32,6 +34,8 @@ public enum GroupExpenseMapper {
             categoryID: model.categoryID,
             note: model.note,
             isSettled: model.isSettled,
+            currencyCode: model.currencyCode,
+            exchangeRate: model.exchangeRate,
             createdAt: model.createdAt,
             updatedAt: model.updatedAt
         )
@@ -48,6 +52,8 @@ public enum GroupExpenseMapper {
         model.categoryID = entity.categoryID
         model.note = entity.note
         model.isSettled = entity.isSettled
+        model.currencyCode = entity.currencyCode
+        model.exchangeRate = entity.exchangeRate
         model.updatedAt = .now
     }
 }

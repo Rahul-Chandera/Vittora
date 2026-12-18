@@ -368,6 +368,21 @@ struct TaxReviewRegressionTests {
             #expect(estimate.ruleSetID == "AU_TY2026_27")
         }
 
+        /// 2027-28, 50,000, cover held: the 14% rate (Treasury Laws Amendment (More
+        /// Cost of Living Relief) Act 2025, Sch 1).
+        ///   26,800 × 14% = 3,752 + 5,000 × 30% = 1,500 → 5,252;
+        ///   LITO 700 − 375 − 75 = 250 → 5,002; Medicare 1,000 → 6,002.
+        /// Its indexed figures are carried forward from 2026-27, and it says so.
+        @Test func rateCut2027() {
+            let estimate = AUTaxCalculator().calculate(profile: profile(year: "2027-28", income: 50_000, cover: true))
+            #expect(estimate.finalTax == 6_002)
+            #expect(estimate.ruleSetID == "AU_TY2027_28")
+            #expect(estimate.warnings.contains { $0.contains("aren't published yet") })
+
+            let current = AUTaxCalculator().calculate(profile: profile(year: "2026-27", income: 50_000, cover: true))
+            #expect(!current.warnings.contains { $0.contains("aren't published yet") })
+        }
+
         /// AU-02. 2025-26, 28,000 is below the $28,011 low-income threshold.
         ///   9,800 × 16% = 1,568 − LITO 700 = 868; levy 0.
         @Test func medicareLowIncomeThreshold2025() {

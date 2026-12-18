@@ -52,7 +52,7 @@ struct CategoryIconPicker: View {
             .padding(VSpacing.md)
         }
         .navigationTitle(String(localized: "Choose Icon"))
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
     }

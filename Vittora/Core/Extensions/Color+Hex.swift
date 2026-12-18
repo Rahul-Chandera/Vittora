@@ -1,6 +1,6 @@
 import SwiftUI
 
-#if os(iOS)
+#if os(iOS) || os(visionOS)
 import UIKit
 #elseif os(macOS)
 import AppKit
@@ -76,7 +76,7 @@ extension Color {
     }
 
     private static func normalizedRGBComponents(for color: Color) -> (r: CGFloat, g: CGFloat, b: CGFloat)? {
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         let platformColor = UIColor(color)
         var red: CGFloat = 0
         var green: CGFloat = 0

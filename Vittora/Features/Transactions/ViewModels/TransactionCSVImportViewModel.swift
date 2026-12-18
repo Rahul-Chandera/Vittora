@@ -17,6 +17,9 @@ final class TransactionCSVImportViewModel {
     var result: CSVImportResult?
     var isLoading = false
     var error: String?
+    /// For a password-protected PDF statement; never stored beyond this screen.
+    var pdfPassword = ""
+    var needsPassword = false
 
     init(
         importUseCase: ImportTransactionsFromCSVUseCase,
@@ -44,12 +47,18 @@ final class TransactionCSVImportViewModel {
     func loadCSV(data: Data, fileName: String) async {
         csvData = data
         self.fileName = fileName
-        // OFX and QIF files say what they are; CSVs keep the chosen profile, but not
-        // one of those two, which cannot read a CSV.
-        let fileExtension = (fileName as NSString).pathExtension
+        pdfPassword = ""
+        needsPassword = false
+        // OFX, QIF and PDF files say what they are. Spreadsheets come from banks'
+        // statement pages. Other files keep the chosen profile, unless it is one of the
+        // file-type ones, which cannot read them.
+        let fileExtension = (fileName as NSString).pathExtension.lowercased()
+        let fileTypeProfiles: [CSVImportProfile] = [.ofx, .qif, .pdf]
         if let profile = CSVImportProfile.forFileExtension(fileExtension) {
             self.profile = profile
-        } else if profile == .ofx || profile == .qif {
+        } else if ["xlsx", "xls"].contains(fileExtension), profile == .generic || fileTypeProfiles.contains(profile) {
+            profile = .bankStatement
+        } else if fileTypeProfiles.contains(profile) {
             profile = .generic
         }
         result = nil
@@ -66,9 +75,15 @@ final class TransactionCSVImportViewModel {
         defer { isLoading = false }
 
         do {
-            preview = try importUseCase.preview(csvData: csvData, profile: profile)
+            preview = try importUseCase.preview(csvData: csvData, profile: profile, password: pdfPassword)
+            needsPassword = false
+        } catch CSVImportError.passwordRequired {
+            // Asked for inline, not as an error.
+            preview = nil
+            needsPassword = true
         } catch {
             preview = nil
+            if case CSVImportError.wrongPassword = error { needsPassword = true }
             self.error = error.localizedDescription
         }
     }
@@ -88,7 +103,8 @@ final class TransactionCSVImportViewModel {
                 csvData: csvData,
                 profile: profile,
                 accountID: accountID,
-                currencyCode: currencyCode
+                currencyCode: currencyCode,
+                password: pdfPassword
             )
             return true
         } catch {

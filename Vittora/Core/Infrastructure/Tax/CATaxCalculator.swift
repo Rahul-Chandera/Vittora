@@ -24,8 +24,8 @@ nonisolated struct CATaxCalculator: TaxCalculatorProtocol {
     nonisolated static let rulesLastUpdated: Date = {
         var components = DateComponents()
         components.year = 2026
-        components.month = 10
-        components.day = 3
+        components.month = 12
+        components.day = 7
         return Calendar(identifier: .gregorian).date(from: components) ?? .distantPast
     }()
 
@@ -146,6 +146,9 @@ nonisolated struct CATaxCalculator: TaxCalculatorProtocol {
         }
         if !CATaxRuleTable.supportedYears.contains(Self.requestedTaxYear(for: profile)) {
             warnings.append(String(localized: "Figures for the year you selected are not held. The nearest year Vittora has was used instead."))
+        }
+        if rules.heldOverProvinces.contains(province) {
+            warnings.append(String(localized: "\(province.displayName) has not published its figures for this year yet, so its tax uses last year's brackets and basic personal amount."))
         }
 
         let exclusions: [String] = [

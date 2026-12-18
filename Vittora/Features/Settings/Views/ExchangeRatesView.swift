@@ -56,7 +56,7 @@ struct ExchangeRatesView: View {
                     get: { drafts[code] ?? "" },
                     set: { drafts[code] = $0 }
                 ))
-                #if os(iOS)
+                #if os(iOS) || os(visionOS)
                 .keyboardType(.decimalPad)
                 #endif
                 .multilineTextAlignment(.trailing)

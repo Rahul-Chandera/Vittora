@@ -58,7 +58,7 @@ struct YearInReviewView: View {
         .animation(reduceMotion ? nil : .default, value: vm?.selectedYear)
         .background(VColors.groupedBackground)
         .navigationTitle(String(localized: "Year in Review"))
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .toolbar {

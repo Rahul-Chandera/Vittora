@@ -72,7 +72,7 @@ wrong way).
 
 Raw captures keep their slot names (`make_cpp.py` and `make_header.py` read
 them). `GALLERY` in `make_marketing.py` sets the upload order and renumbers the
-framed iPhone, iPad and Mac files; the framed 1.8.1 sets are in
+framed iPhone, iPhone Duo, iPad and Mac files; the framed 1.8.1 sets are in
 `Marketing/AppStore/_archive-1.8.1`.
 
 | upload | raw slot | screen |

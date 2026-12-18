@@ -35,7 +35,14 @@ struct ReportsHomeView: View {
             (.emergencyFund, String(localized: "Emergency Fund"), String(localized: "See how many months of essentials you could cover"), "shield.lefthalf.filled", VColors.savings),
             (.healthScore, String(localized: "Financial Health"), String(localized: "A monthly score from your budgets, savings and debt"), "heart.text.square.fill", VColors.primaryOnSurface),
             (.spendingOutlook, String(localized: "Spending Outlook"), String(localized: "Where this month is heading, and what a cutback would be worth"), "chart.line.flattrend.xyaxis", VColors.warning)
-        ]
+        ] + gstCard
+    }
+
+    /// Only where the app's currency has a GST to claim back.
+    private var gstCard: [(type: ReportType, title: String, subtitle: String, icon: String, color: Color)] {
+        guard GSTCredits.applies(to: currencyCode) else { return [] }
+        let taxName = GSTCredits.taxName(for: currencyCode)
+        return [(.gstCredits, String(localized: "\(taxName) Credits"), String(localized: "\(taxName) paid on business expenses, by quarter"), "doc.text.magnifyingglass", VColors.transfer)]
     }
 
     var body: some View {
@@ -89,6 +96,9 @@ struct ReportsHomeView: View {
                             .accessibilityLabel(card.title)
                             .accessibilityHint(card.subtitle)
                             .accessibilityIdentifier("report-card-\(card.type.rawValue)")
+                            #if os(visionOS)
+                            .contextMenu { OpenReportWindowButton(type: card.type) }
+                            #endif
                         }
                     }
                 }
@@ -102,6 +112,11 @@ struct ReportsHomeView: View {
             .navigationDestination(for: ReportType.self) { type in
                 reportView(for: type)
                     .advertisesHandoff(.reportDetail(type: type.rawValue, start: nil, end: nil))
+                    #if os(visionOS)
+                    .toolbar {
+                        ToolbarItem(placement: .secondaryAction) { OpenReportWindowButton(type: type) }
+                    }
+                    #endif
             }
             .navigationDestination(item: $pendingReportType) { type in
                 reportView(for: type)
@@ -249,6 +264,8 @@ struct ReportsHomeView: View {
             EmergencyFundReportView()
         case .yearInReview:
             YearInReviewView()
+        case .gstCredits:
+            GSTCreditsReportView()
         }
     }
 

@@ -226,7 +226,7 @@ struct SyncDetailView: View {
         // audit reports as text with no accessible element.
         .safeAreaPadding(.bottom, 72)
         .navigationTitle(String(localized: "iCloud Sync"))
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .alert(String(localized: "Balance Reconciliation"), isPresented: $showReconcileResult) {

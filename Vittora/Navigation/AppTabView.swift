@@ -1,7 +1,7 @@
 import SwiftUI
 import VittoraCore
 
-#if os(iOS)
+#if os(iOS) || os(visionOS)
 struct AppTabView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -14,7 +14,10 @@ struct AppTabView: View {
             .handlesAppCommands(appState: appState, presentedQuickAdd: $presentedQuickAdd)
             .onChange(of: appState.pendingOverflowDestination, initial: true) { _, pending in
                 // Every tab is its own tab here, already selected: nothing to push.
-                if pending != nil, !isCompact { appState.pendingOverflowDestination = nil }
+                // On Vision Pro the destination may be a tab of its own, selected already.
+                if let pending, !isCompact || AppState.AppTab.compactTabBarTabs.contains(pending) {
+                    appState.pendingOverflowDestination = nil
+                }
             }
     }
 
@@ -36,6 +39,24 @@ struct AppTabView: View {
     /// overflowed into the system More list. The four primary tabs are always
     /// declared, so their identity, and their navigation, survives a fold.
     private var rootTabView: some View {
+        #if os(visionOS)
+        // Vision Pro: a flat icon ornament, which shows at most eight items. Sections
+        // there become a text-only picker beside a sidebar holding one or two rows.
+        TabView(selection: selection) {
+            tab(.dashboard) { DashboardView() }
+            tab(.transactions) { TransactionListView() }
+            tab(.budgets) { BudgetListView() }
+            tab(.savings) { SavingsGoalListView() }
+            tab(.reports) { ReportsHomeView() }
+            tab(.tax) { TaxDashboardView() }
+            Tab(String(localized: "More"), systemImage: "ellipsis", value: RootTab.more) {
+                contentStack {
+                    MoreHubView()
+                        .withNavigationDestinations()
+                }
+            }
+        }
+        #else
         TabView(selection: selection) {
             TabSection {
                 tab(.dashboard) { DashboardView() }
@@ -97,6 +118,7 @@ struct AppTabView: View {
         .tint(isCompact ? VColors.primary : nil)
         .toolbarBackground(VColors.groupedBackground, for: .tabBar)
         .toolbarBackground(isCompact ? .visible : .automatic, for: .tabBar)
+        #endif
     }
 
     /// Four primary tabs plus our More hub, rather than every tab.
@@ -110,6 +132,7 @@ struct AppTabView: View {
     /// toolbar items (Splits had no Add button). Being per device, this also means
     /// the tab set never changes when a Duo folds. On iPad, a compact window
     /// (Split View, Slide Over, a short Stage Manager window) gets the same layout.
+    /// Vision Pro counts as compact: it has a More hub too (see `compactTabBarTabs`).
     private var isCompact: Bool {
         UIDevice.current.userInterfaceIdiom != .pad
             || horizontalSizeClass == .compact
@@ -191,8 +214,10 @@ private struct MoreHubView: View {
     /// A destination opened by a deep link rather than a tap on its row.
     @State private var linkedDestination: AppState.AppTab?
 
+    /// Only what the tab bar lacks (Vision Pro's has Savings and Tax). Settings is the hub's own tab value.
     private static let destinations: [AppState.AppTab] =
         [.savings, .tax, .debt, .splits, .settings]
+            .filter { $0 == .settings || !AppState.AppTab.compactTabBarTabs.contains($0) }
 
     /// Icon hue per destination. Decorative — the row's label carries the meaning.
     private static func tint(for tab: AppState.AppTab) -> VColors.IconTint {
@@ -214,7 +239,7 @@ private struct MoreHubView: View {
                 // Its own section rather than an AppTab case: shopping mode is a
                 // transient session, not a destination, and adding a tab would ripple
                 // through deep links, the sidebar and compact-bar routing for nothing.
-                #if os(iOS)
+                #if os(iOS) || os(visionOS)
                 Section {
                     Button {
                         showShoppingMode = true
@@ -258,7 +283,7 @@ private struct MoreHubView: View {
             appState.pendingOverflowDestination = nil
             linkedDestination = pending
         }
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         .sheet(isPresented: $showShoppingMode) {
             ShoppingModeView()
         }

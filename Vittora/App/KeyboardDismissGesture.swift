@@ -1,4 +1,4 @@
-#if os(iOS)
+#if os(iOS) || os(visionOS)
 import UIKit
 
 /// Installs a window-level tap recognizer that dismisses the keyboard when the

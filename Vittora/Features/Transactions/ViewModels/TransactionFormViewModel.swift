@@ -12,6 +12,8 @@ import VittoraCore
     var tags: [String] = []
     var tagInput: String = ""
     var paymentMethod: PaymentMethod = .cash
+    /// GST included in the expense, as typed. Empty means none recorded.
+    var gstAmountString: String = ""
     var isQuickEntry: Bool = false
     var isEditing = false
     var editingID: UUID?
@@ -34,7 +36,32 @@ import VittoraCore
 
     var canSave: Bool {
         guard let parsedAmount, parsedAmount > 0 else { return false }
-        return selectedAccountID != nil
+        return selectedAccountID != nil && gstValidationMessage == nil
+    }
+
+    /// Only expenses carry claimable GST, and only in a GST country's currency.
+    var showsGSTField: Bool {
+        type == .expense && GSTCredits.applies(to: currencyCode)
+    }
+
+    var gstTaxName: String { GSTCredits.taxName(for: currencyCode) }
+
+    private var gstEntered: Bool {
+        showsGSTField && !gstAmountString.trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
+    var gstValidationMessage: String? {
+        GSTCredits.validationMessage(
+            gst: Decimal(localizedAmount: gstAmountString),
+            entered: gstEntered,
+            amount: parsedAmount
+        )
+    }
+
+    /// What to store: nil when the field is hidden, empty or zero.
+    private var gstAmountToSave: Decimal? {
+        guard gstEntered, let gst = Decimal(localizedAmount: gstAmountString), gst > 0 else { return nil }
+        return gst
     }
 
     /// Pre-selects a default account for a new transaction so the required
@@ -106,6 +133,7 @@ import VittoraCore
         note = entity.note ?? ""
         tags = entity.tags
         paymentMethod = entity.paymentMethod
+        gstAmountString = entity.gstAmount.map { "\($0)" } ?? ""
     }
 
     func suggestCategory(
@@ -252,6 +280,10 @@ import VittoraCore
             )
         }
 
+        if let gstValidationMessage {
+            throw VittoraError.validationFailed(gstValidationMessage)
+        }
+
         guard let accountID = selectedAccountID else {
             throw VittoraError.validationFailed(String(localized: "An account is required."))
         }
@@ -269,7 +301,8 @@ import VittoraCore
                 tags: tags,
                 categoryID: selectedCategoryID,
                 accountID: accountID,
-                payeeID: selectedPayeeID
+                payeeID: selectedPayeeID,
+                gstAmount: gstAmountToSave
             )
             updated.updatedAt = .now
             try await updateUseCase.execute(updated)
@@ -286,7 +319,8 @@ import VittoraCore
                 tags: tags,
                 paymentMethod: paymentMethod,
                 currencyCode: currencyCode,
-                categorySuggestion: capturedCategorySuggestion
+                categorySuggestion: capturedCategorySuggestion,
+                gstAmount: gstAmountToSave
             )
         }
     }

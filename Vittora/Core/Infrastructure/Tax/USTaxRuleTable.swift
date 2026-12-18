@@ -80,6 +80,7 @@ enum USTaxRuleTable {
         Entry(year: 2024, rules: year2024),
         Entry(year: 2025, rules: year2025),
         Entry(year: 2026, rules: year2026),
+        Entry(year: 2027, rules: year2027),
     ]
 
     nonisolated static var heldYears: [Int] { entries.map(\.year) }
@@ -90,8 +91,8 @@ enum USTaxRuleTable {
 
     /// Resolves to the most recent year in the table that is **not later than**
     /// `taxYear`, clamping up to the earliest year when `taxYear` precedes the
-    /// whole table. With the contiguous 2024/2025/2026 keys this reproduces the
-    /// former `...2024 → 2024`, `2025 → 2025`, else → 2026` mapping exactly.
+    /// whole table. With the contiguous 2024–2027 keys, 2023 and earlier resolve
+    /// to 2024 and 2028 and later to 2027.
     ///
     /// Deliberately a floor and not a nearest-match: rules enacted for a later
     /// year must never be applied to an earlier one, so a table with a gap
@@ -390,6 +391,107 @@ enum USTaxRuleTable {
         contributionIRACatchUp: 1_100,
         contributionHSAFamily: 8_750,
         contributionHSAIndividual: 4_400,
+        contributionHSACatchUp: 1_000
+    )
+
+    // MARK: - 2027
+    //
+    // Rev. Proc. 2026-35 (brackets, standard deduction, aged/blind, capital-gains
+    // breakpoints); Notice 2026-66 (401(k), catch-ups, IRA); Rev. Proc. 2026-24
+    // (HSA); SSA 2027 fact sheet (wage base). The OBBBA senior deduction is a fixed
+    // $6,000 through 2028.
+
+    nonisolated private static let year2027 = YearRules(
+        byStatus: {
+            let single = StatusRules(
+                standardDeduction: 16_600,
+                brackets: [
+                    TaxSlab(lower: 0,       upper: 12_800,  ratePercent: 10, label: "$0 – $12,800"),
+                    TaxSlab(lower: 12_800,  upper: 52_025,  ratePercent: 12, label: "$12,800 – $52,025"),
+                    TaxSlab(lower: 52_025,  upper: 109_125, ratePercent: 22, label: "$52,025 – $109,125"),
+                    TaxSlab(lower: 109_125, upper: 208_325, ratePercent: 24, label: "$109,125 – $208,325"),
+                    TaxSlab(lower: 208_325, upper: 264_550, ratePercent: 32, label: "$208,325 – $264,550"),
+                    TaxSlab(lower: 264_550, upper: 661_375, ratePercent: 35, label: "$264,550 – $661,375"),
+                    TaxSlab(lower: 661_375, upper: nil,     ratePercent: 37, label: "Over $661,375"),
+                ],
+                preferentialZeroRateUpperBound: 51_050,
+                preferentialFifteenRateUpperBound: 563_200,
+                niitThreshold: 200_000,
+                additionalMedicareThreshold: 200_000
+            )
+            let marriedJoint = StatusRules(
+                standardDeduction: 33_200,
+                brackets: [
+                    TaxSlab(lower: 0,       upper: 25_600,  ratePercent: 10, label: "$0 – $25,600"),
+                    TaxSlab(lower: 25_600,  upper: 104_050, ratePercent: 12, label: "$25,600 – $104,050"),
+                    TaxSlab(lower: 104_050, upper: 218_250, ratePercent: 22, label: "$104,050 – $218,250"),
+                    TaxSlab(lower: 218_250, upper: 416_650, ratePercent: 24, label: "$218,250 – $416,650"),
+                    TaxSlab(lower: 416_650, upper: 529_100, ratePercent: 32, label: "$416,650 – $529,100"),
+                    TaxSlab(lower: 529_100, upper: 793_650, ratePercent: 35, label: "$529,100 – $793,650"),
+                    TaxSlab(lower: 793_650, upper: nil,     ratePercent: 37, label: "Over $793,650"),
+                ],
+                preferentialZeroRateUpperBound: 102_100,
+                preferentialFifteenRateUpperBound: 633_600,
+                niitThreshold: 250_000,
+                additionalMedicareThreshold: 250_000
+            )
+            let marriedSeparate = StatusRules(
+                standardDeduction: 16_600,
+                brackets: [
+                    TaxSlab(lower: 0,       upper: 12_800,  ratePercent: 10, label: "$0 – $12,800"),
+                    TaxSlab(lower: 12_800,  upper: 52_025,  ratePercent: 12, label: "$12,800 – $52,025"),
+                    TaxSlab(lower: 52_025,  upper: 109_125, ratePercent: 22, label: "$52,025 – $109,125"),
+                    TaxSlab(lower: 109_125, upper: 208_325, ratePercent: 24, label: "$109,125 – $208,325"),
+                    TaxSlab(lower: 208_325, upper: 264_550, ratePercent: 32, label: "$208,325 – $264,550"),
+                    TaxSlab(lower: 264_550, upper: 396_825, ratePercent: 35, label: "$264,550 – $396,825"),
+                    TaxSlab(lower: 396_825, upper: nil,     ratePercent: 37, label: "Over $396,825"),
+                ],
+                preferentialZeroRateUpperBound: 51_050,
+                preferentialFifteenRateUpperBound: 316_800,
+                niitThreshold: 125_000,
+                additionalMedicareThreshold: 125_000
+            )
+            let headOfHousehold = StatusRules(
+                standardDeduction: 24_925,
+                brackets: [
+                    TaxSlab(lower: 0,       upper: 18_250,  ratePercent: 10, label: "$0 – $18,250"),
+                    TaxSlab(lower: 18_250,  upper: 69_650,  ratePercent: 12, label: "$18,250 – $69,650"),
+                    TaxSlab(lower: 69_650,  upper: 109_100, ratePercent: 22, label: "$69,650 – $109,100"),
+                    TaxSlab(lower: 109_100, upper: 208_300, ratePercent: 24, label: "$109,100 – $208,300"),
+                    TaxSlab(lower: 208_300, upper: 264_550, ratePercent: 32, label: "$208,300 – $264,550"),
+                    TaxSlab(lower: 264_550, upper: 661_350, ratePercent: 35, label: "$264,550 – $661,350"),
+                    TaxSlab(lower: 661_350, upper: nil,     ratePercent: 37, label: "Over $661,350"),
+                ],
+                preferentialZeroRateUpperBound: 68_350,
+                preferentialFifteenRateUpperBound: 598_400,
+                niitThreshold: 200_000,
+                additionalMedicareThreshold: 200_000
+            )
+            return ByStatus(
+                single: single,
+                marriedFilingJointly: marriedJoint,
+                marriedFilingSeparately: marriedSeparate,
+                headOfHousehold: headOfHousehold,
+                qualifyingSurvivingSpouse: marriedJoint
+            )
+        }(),
+        agedAdditionalStandardDeductionUnmarried: 2_100,
+        agedAdditionalStandardDeductionMarried: 1_700,
+        enhancedSeniorDeduction: 6_000,
+        socialSecurityWageBase: 192_300,
+        socialSecurityRate: Decimal(string: "0.062") ?? 0,
+        medicareRate: Decimal(string: "0.0145") ?? 0,
+        additionalMedicareRate: Decimal(string: "0.009") ?? 0,
+        niitRate: Decimal(string: "0.038") ?? 0,
+        preferentialFifteenRate: Decimal(string: "0.15") ?? 0,
+        preferentialTwentyRate: Decimal(string: "0.20") ?? 0,
+        contribution401kBase: 25_500,
+        contribution401kCatchUp: 8_500,
+        contribution401kCatchUpAge60To63: 11_750,
+        contributionIRABase: 7_500,
+        contributionIRACatchUp: 1_100,
+        contributionHSAFamily: 9_000,
+        contributionHSAIndividual: 4_500,
         contributionHSACatchUp: 1_000
     )
 }

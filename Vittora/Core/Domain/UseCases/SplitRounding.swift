@@ -57,3 +57,16 @@ enum SplitRounding {
         shares.allSatisfy { $0.amount >= 0 }
     }
 }
+
+extension GroupExpense {
+    /// `shares` in the group's currency. Converted shares are re-allocated against the
+    /// converted total, so they still add up to it exactly and balances net to zero.
+    nonisolated var sharesInGroupCurrency: [SplitShare] {
+        guard let exchangeRate, !shares.isEmpty else { return shares }
+        return SplitRounding.allocate(
+            amount: amountInGroupCurrency,
+            memberIDs: shares.map(\.memberID),
+            idealParts: shares.map { $0.amount * exchangeRate }
+        )
+    }
+}
