@@ -258,13 +258,20 @@ final class StoreGalleryUITests: XCTestCase {
         chooseFile.tap()
 
         let fixture = importFixture
-        let lastPayee = app.staticTexts[fixture.payees[fixture.payees.count - 1]].firstMatch
-        guard lastPayee.waitForExistence(timeout: 15) else {
+        guard app.staticTexts[fixture.payees[0]].firstMatch.waitForExistence(timeout: 15) else {
             XCTFail("\(name): the preview never showed the statement rows")
             return false
         }
-        // Whole preview on screen on iPhone, where the form is taller than the sheet.
-        if !lastPayee.isHittable { app.swipeUp(velocity: .slow) }
+        // The form is taller than the sheet (the iPad's centred sheet most of all):
+        // scroll until the last row is on screen, so the shot holds the whole preview.
+        let lastPayee = app.staticTexts[fixture.payees[fixture.payees.count - 1]].firstMatch
+        for _ in 0..<3 where !(lastPayee.exists && lastPayee.isHittable) {
+            app.swipeUp(velocity: .slow)
+        }
+        guard lastPayee.exists else {
+            XCTFail("\(name): the last preview row never came on screen")
+            return false
+        }
 
         var ok = true
         for payee in Set(fixture.payees) {
