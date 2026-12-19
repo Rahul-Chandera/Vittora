@@ -164,6 +164,15 @@ final class AppState {
         domains.contains { refreshVersion(for: $0) > 0 }
     }
 
+    /// The app-lock rule, for every scene. On visionOS the report windows, the 3D chart
+    /// and the planning space follow it too: none may show figures the main window is
+    /// hiding. Unlocking happens in the main window only.
+    func hidesFigures(appLockEnabled: Bool) -> Bool {
+        (!isUITesting || exercisesAppLockPolicy)
+            && appLockEnabled
+            && (isLocked || !isAuthenticated)
+    }
+
     func request(_ command: AppCommand) {
         pendingCommand = AppCommandRequest(command: command, id: UUID())
     }
