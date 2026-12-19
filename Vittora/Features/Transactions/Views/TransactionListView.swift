@@ -128,6 +128,12 @@ struct TransactionListView: View {
             }
         }
         .accessibilityIdentifier("transaction-list-root")
+        // Here rather than on the list: the empty state opens it too.
+        .sheet(isPresented: $showCSVImport) {
+            TransactionCSVImportView {
+                Task { await vm?.loadTransactions() }
+            }
+        }
         .advertisesHandoff(transactionListHandoffRoute)
         .task {
             if vm == nil {
@@ -371,6 +377,7 @@ struct TransactionListView: View {
                     } label: {
                         Label(String(localized: "Import Transactions"), systemImage: "square.and.arrow.down")
                     }
+                    .accessibilityIdentifier("transaction-csv-import")
                     #if os(iOS)
                     if AppleWalletService.isEntryVisible {
                         Button {
@@ -386,11 +393,6 @@ struct TransactionListView: View {
                 }
                 .accessibilityIdentifier("transaction-overflow-menu")
                 .accessibilityLabel(String(localized: "More transaction actions"))
-            }
-        }
-        .sheet(isPresented: $showCSVImport) {
-            TransactionCSVImportView {
-                Task { await vm.loadTransactions() }
             }
         }
         #if os(iOS)
@@ -484,6 +486,7 @@ struct TransactionListView: View {
         let row = TransactionRowView(
             transaction: transaction,
             category: vm.category(for: transaction),
+            payeeName: vm.payeeName(for: transaction),
             currencyCode: currencyCode,
             showSelection: vm.isMultiSelectMode,
             isSelected: vm.selectedTransactionIDs.contains(transaction.id)
@@ -541,7 +544,12 @@ struct TransactionListView: View {
             title: String(localized: "No transactions"),
             subtitle: String(localized: "Add your first transaction to get started"),
             actionLabel: String(localized: "Add Transaction"),
-            action: { navigateDestination = .addTransaction }
+            action: { navigateDestination = .addTransaction },
+            // The list's overflow menu, the other way into import, only exists once
+            // there are rows, so a new user with a statement had no way in.
+            secondaryActionLabel: String(localized: "Import a statement"),
+            secondaryActionIdentifier: "transaction-empty-import",
+            secondaryAction: { showCSVImport = true }
         )
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(VColors.groupedBackground)

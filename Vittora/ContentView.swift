@@ -13,19 +13,24 @@ struct ContentView: View {
                 (appState.isLocked || !appState.isAuthenticated) {
                 AppLockView()
             } else {
-                if !appState.isOnboardingComplete {
-                    OnboardingView(
-                        createAccountUseCase: CreateAccountUseCase(
-                            accountRepository: dependencies.accountRepository
+                // On the unlocked content only: on the ZStack it overwrote the lock
+                // screen's own "app-lock-root".
+                Group {
+                    if !appState.isOnboardingComplete {
+                        OnboardingView(
+                            createAccountUseCase: CreateAccountUseCase(
+                                accountRepository: dependencies.accountRepository
+                            )
                         )
-                    )
-                } else {
-                    #if os(macOS)
-                    SidebarNavigation()
-                    #else
-                    AppTabView()
-                    #endif
+                    } else {
+                        #if os(macOS)
+                        SidebarNavigation()
+                        #else
+                        AppTabView()
+                        #endif
+                    }
                 }
+                .accessibilityIdentifier("content-root")
             }
 
             if appState.isPrivacyShieldVisible {
@@ -34,7 +39,6 @@ struct ContentView: View {
                     .zIndex(1)
             }
         }
-        .accessibilityIdentifier("content-root")
         .errorAlert(message: Binding(
             get: { appState.watchBridgeErrorMessage },
             set: { appState.watchBridgeErrorMessage = $0 }

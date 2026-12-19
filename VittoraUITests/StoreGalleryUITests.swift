@@ -48,6 +48,11 @@ final class StoreGalleryUITests: XCTestCase {
         case categorisedTransaction
         /// A sheet the app opens itself under `--ui-test-present=…`; wait for this element.
         case sheet(String)
+        /// Transactions → overflow menu → Import Transactions → "Bank statement (CSV
+        /// or Excel)" → Choose File, stopping at the preview. The statement is a
+        /// fictional fixture (`Fixtures/vittora-demo-*.csv`), handed to the app in the
+        /// launch environment because a UI test cannot drive the document picker.
+        case importPreview
     }
 
     private struct Shot {
@@ -90,7 +95,41 @@ final class StoreGalleryUITests: XCTestCase {
              extraArguments: ["--ui-test-present=ask-money"]),
         Shot(name: "assignmoney", tab: "budgets", step: .sheet("assign-money-ready"),
              extraArguments: ["--ui-test-present=assign-money"]),
+        // 1.9.1: statement import, stopped at the preview. Nothing is imported.
+        Shot(name: "import", tab: "transactions", step: .importPreview),
     ]
+
+    /// A fictional statement per demo region, and what its preview must show. Built
+    /// from strings, never float literals, so the total is exact.
+    private struct ImportFixture {
+        let file: String
+        let payees: [String]
+        let amounts: [String]
+        let currencySymbol: String
+        let expectedTotal: Decimal
+    }
+
+    private static func fixture(forRegion region: String) -> ImportFixture {
+        region == "IN"
+            ? ImportFixture(
+                file: "vittora-demo-upi.csv",
+                payees: ["Chai Corner", "Green Basket Grocers", "Chai Corner", "Metro Card Recharge", "Fresh Press Pharmacy"],
+                amounts: ["60.00", "640.00", "80.00", "300.00", "420.00"],
+                currencySymbol: "₹",
+                expectedTotal: 1_500)
+            : ImportFixture(
+                file: "vittora-demo-us.csv",
+                payees: ["Bean Street Coffee", "Green Basket Market", "Bean Street Coffee", "Metro Transit Card", "Elm Street Pharmacy"],
+                amounts: ["4.75", "82.40", "6.25", "30.00", "26.60"],
+                currencySymbol: "$",
+                expectedTotal: 150)
+    }
+
+    private static var fixturesDirectory: URL {
+        URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()      // VittoraUITests
+            .appendingPathComponent("Fixtures")
+    }
 
     private static var configURL: URL {
         URL(fileURLWithPath: #filePath)
@@ -100,6 +139,9 @@ final class StoreGalleryUITests: XCTestCase {
     }
 
     private var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
+
+    /// Set per run from the config's region; read by the import step.
+    private var importFixture = StoreGalleryUITests.fixture(forRegion: "US")
 
     @MainActor
     func testCaptureGallery() throws {
@@ -112,9 +154,12 @@ final class StoreGalleryUITests: XCTestCase {
         try FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
         // One unreachable screen must not cost the rest of the gallery.
         continueAfterFailure = true
+        importFixture = Self.fixture(forRegion: config.region)
+        // ONLY= takes one slot or a comma-separated list.
+        let onlySlots = Set((config.only ?? "").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) })
 
         for shot in Self.shots {
-            if let only = config.only, !only.isEmpty, only != shot.name { continue }
+            if !onlySlots.isEmpty, !onlySlots.contains(shot.name) { continue }
 
             let app = XCUIApplication()
             app.launchArguments = [
@@ -137,6 +182,12 @@ final class StoreGalleryUITests: XCTestCase {
             app.launchEnvironment["UITEST_DEMO_MONTHS"] = config.demoMonths
             if let country = config.taxCountry, !country.isEmpty {
                 app.launchEnvironment["UITEST_DEMO_TAX_COUNTRY"] = country
+            }
+            if shot.step == .importPreview {
+                let fixtureURL = Self.fixturesDirectory.appendingPathComponent(importFixture.file)
+                let csv = try Data(contentsOf: fixtureURL)
+                app.launchEnvironment["UITEST_IMPORT_FIXTURE_BASE64"] = csv.base64EncodedString()
+                app.launchEnvironment["UITEST_IMPORT_FIXTURE_NAME"] = importFixture.file
             }
             app.launch()
 
@@ -165,6 +216,84 @@ final class StoreGalleryUITests: XCTestCase {
         }
 
         XCUIDevice.shared.orientation = .portrait
+    }
+
+    /// Opens statement import, picks the bank-statement profile, loads the fixture
+    /// and checks every preview row against it. Stops at the preview.
+    @MainActor
+    private func showImportPreview(in app: XCUIApplication, name: String) -> Bool {
+        let menu = app.buttons["transaction-overflow-menu"].firstMatch
+        guard menu.waitForExistence(timeout: 15) else {
+            XCTFail("\(name): no overflow menu on Transactions")
+            return false
+        }
+        menu.tap()
+        let importItem = app.buttons["transaction-csv-import"].firstMatch
+        guard importItem.waitForExistence(timeout: 10) else {
+            XCTFail("\(name): no Import Transactions item in the menu")
+            return false
+        }
+        importItem.tap()
+
+        let picker = app.buttons["csv-import-profile-picker"].firstMatch
+        guard picker.waitForExistence(timeout: 15) else {
+            XCTFail("\(name): import sheet never appeared")
+            return false
+        }
+        picker.tap()
+        // "Bank statement (CSV or Excel)" in every locale: en, es and hi all keep
+        // the word "Excel", and no other profile has it.
+        let bankStatement = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Excel")).firstMatch
+        guard bankStatement.waitForExistence(timeout: 10) else {
+            XCTFail("\(name): no bank statement profile in the picker")
+            return false
+        }
+        bankStatement.tap()
+
+        let chooseFile = app.buttons["csv-import-choose-file"].firstMatch
+        guard chooseFile.waitForExistence(timeout: 10) else {
+            XCTFail("\(name): no Choose File button")
+            return false
+        }
+        chooseFile.tap()
+
+        let fixture = importFixture
+        guard app.staticTexts[fixture.payees[0]].firstMatch.waitForExistence(timeout: 15) else {
+            XCTFail("\(name): the preview never showed the statement rows")
+            return false
+        }
+        // The form is taller than the sheet (the iPad's centred sheet most of all):
+        // scroll until the last row is on screen, so the shot holds the whole preview.
+        let lastPayee = app.staticTexts[fixture.payees[fixture.payees.count - 1]].firstMatch
+        for _ in 0..<3 where !(lastPayee.exists && lastPayee.isHittable) {
+            app.swipeUp(velocity: .slow)
+        }
+        guard lastPayee.exists else {
+            XCTFail("\(name): the last preview row never came on screen")
+            return false
+        }
+
+        var ok = true
+        for payee in Set(fixture.payees) {
+            let expected = fixture.payees.filter { $0 == payee }.count
+            let shown = app.staticTexts.matching(NSPredicate(format: "label == %@", payee)).count
+            if shown != expected {
+                XCTFail("\(name): \(payee) shown \(shown) time(s), expected \(expected)")
+                ok = false
+            }
+        }
+        var total: Decimal = 0
+        for amount in fixture.amounts {
+            let label = app.staticTexts.matching(NSPredicate(
+                format: "label CONTAINS %@ AND label CONTAINS %@", amount, fixture.currencySymbol)).firstMatch
+            if !label.exists {
+                XCTFail("\(name): no preview amount \(fixture.currencySymbol)\(amount)")
+                ok = false
+            }
+            if let value = Decimal(string: amount) { total += value }
+        }
+        XCTAssertEqual(total, fixture.expectedTotal, "\(name): fixture amounts do not add up")
+        return ok && total == fixture.expectedTotal
     }
 
     private static func captureScreen(_ choice: String?) -> XCUIScreen {
@@ -227,6 +356,8 @@ final class StoreGalleryUITests: XCTestCase {
                 XCTFail("\(name): \(identifier) never appeared")
                 return false
             }
+        case .importPreview:
+            guard showImportPreview(in: app, name: name) else { return false }
         case .tax:
             if !isPad {
                 let row = app.buttons["more-tax-row"].firstMatch

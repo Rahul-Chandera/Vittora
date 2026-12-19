@@ -60,6 +60,33 @@ final class AccessibilityAuditUITests: XCTestCase {
         #endif
     }
 
+    /// 1.9.1: the empty Transactions screen with its "Import a statement" action,
+    /// and the import sheet it opens, at the standard size and at AccessibilityXL.
+    @MainActor
+    func testEmptyTransactionsImportAccessibilityAudit() throws {
+        #if os(macOS)
+        throw XCTSkip("iOS only")
+        #else
+        for size in ["UICTContentSizeCategoryLarge", "UICTContentSizeCategoryAccessibilityXL"] {
+            app.launchArguments = [
+                "--uitesting", "--ui-test-seed-transfers", "--ui-test-reset-app-lock",
+                "-UIPreferredContentSizeCategoryName", size,
+            ]
+            app.launchEnvironment["UITEST_INITIAL_TAB"] = "transactions"
+            app.launch()
+            XCTAssertTrue(UITestSupport.waitForContentRoot(in: app))
+            let importButton = app.buttons["transaction-empty-import"].firstMatch
+            XCTAssertTrue(importButton.waitForExistence(timeout: Self.accessibilityXLListTimeout))
+            try performCoreFlowAudit()
+            UITestSupport.scrollToElement(importButton, in: app)
+            importButton.tap()
+            XCTAssertTrue(app.buttons["csv-import-profile-picker"].firstMatch.waitForExistence(timeout: 15))
+            try performCoreFlowAudit()
+            app.terminate()
+        }
+        #endif
+    }
+
     @MainActor
     func testAddTransactionAccessibilityAudit() throws {
         #if os(macOS)
