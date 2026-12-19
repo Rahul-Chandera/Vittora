@@ -93,6 +93,9 @@ struct AppLockView: View {
                 Spacer()
             }
         }
+        // A container, so the identifier names the screen instead of landing on
+        // each of its labels and buttons.
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("app-lock-root")
         // Deliberately NOT .privacySensitive(): the lock screen shows no user
         // data, and redacting it during the Face ID prompt (scene inactive)
