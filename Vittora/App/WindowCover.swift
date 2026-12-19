@@ -78,20 +78,30 @@ private final class WindowCoverController {
 
     private var mode = WindowCoverMode.hidden
     private var coverWindow: UIWindow?
-    private var observation: Task<Void, Never>?
+    /// nil once stopped, which ends the observation.
+    private var readMode: (@MainActor @Sendable () -> WindowCoverMode)?
 
     init(mode: @escaping @MainActor @Sendable () -> WindowCoverMode) {
-        observation = Task { [weak self] in
-            for await newMode in Observations(mode) {
-                self?.mode = newMode
-                self?.apply()
-            }
-        }
+        readMode = mode
+        observeMode()
     }
 
     func stop() {
-        observation?.cancel()
+        readMode = nil
         mode = .hidden
+        apply()
+    }
+
+    /// Not `Observations(mode)`: the Swift 6.2 compiler CI uses crashes on it.
+    private func observeMode() {
+        guard let readMode else { return }
+        mode = withObservationTracking {
+            readMode()
+        } onChange: { [weak self] in
+            // Called before the new value is set, and only once: read it, and start
+            // watching again, on the next turn.
+            Task { @MainActor in self?.observeMode() }
+        }
         apply()
     }
 
