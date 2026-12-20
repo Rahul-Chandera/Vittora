@@ -4,6 +4,7 @@ import VittoraCore
 struct TransactionRowView: View {
     let transaction: TransactionEntity
     var category: CategoryEntity?
+    var payeeName: String?
     var showSelection: Bool = false
     var isSelected: Bool = false
 
@@ -19,12 +20,14 @@ struct TransactionRowView: View {
     init(
         transaction: TransactionEntity,
         category: CategoryEntity? = nil,
+        payeeName: String? = nil,
         currencyCode: String = CurrencyDefaults.code,
         showSelection: Bool = false,
         isSelected: Bool = false
     ) {
         self.transaction = transaction
         self.category = category
+        self.payeeName = payeeName
         self.showSelection = showSelection
         self.isSelected = isSelected
 
@@ -33,9 +36,9 @@ struct TransactionRowView: View {
         formattedTimeText = transaction.date.formatted(date: .omitted, time: .shortened)
         typeLabel = transaction.type.displayName
 
-        let note = transaction.note ?? String(localized: "Transaction")
+        let title = Self.title(note: transaction.note, payeeName: payeeName, category: category)
         let cat = category.map { ", \($0.displayName)" } ?? ""
-        var description = "\(note)\(cat), \(typeLabel), \(formattedTimeText), \(formattedAmount)"
+        var description = "\(title.text)\(title.isCategory ? "" : cat), \(typeLabel), \(formattedTimeText), \(formattedAmount)"
         if showSelection {
             description += isSelected
                 ? ", \(String(localized: "Selected"))"
@@ -45,16 +48,24 @@ struct TransactionRowView: View {
         rowAccessibilityIdentifier = Self.makeAccessibilityIdentifier(for: transaction)
     }
 
-    /// Whether the transaction has a user-entered note.
-    private var hasNote: Bool {
-        !(transaction.note?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
+    /// Row title: the note if the user wrote one, then the payee (imported
+    /// statement rows have no note), then the category, then "Transaction".
+    static func title(
+        note: String?,
+        payeeName: String?,
+        category: CategoryEntity?
+    ) -> (text: String, isCategory: Bool) {
+        for candidate in [note, payeeName] {
+            if let text = candidate?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty {
+                return (text, false)
+            }
+        }
+        if let category { return (category.displayName, true) }
+        return (String(localized: "Transaction"), false)
     }
 
-    /// Row title: the note if the user wrote one, otherwise the category name so
-    /// the list reads as the category instead of a generic "Transaction".
-    private var displayTitle: String {
-        if hasNote, let note = transaction.note { return note }
-        return category?.displayName ?? String(localized: "Transaction")
+    private var displayTitle: (text: String, isCategory: Bool) {
+        Self.title(note: transaction.note, payeeName: payeeName, category: category)
     }
 
     var body: some View {
@@ -80,7 +91,7 @@ struct TransactionRowView: View {
             .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: VSpacing.xs) {
-                Text(displayTitle)
+                Text(displayTitle.text)
                     .font(VTypography.body)
                     .foregroundColor(VColors.textPrimary)
                     .adaptiveLineLimit(1)
@@ -89,9 +100,8 @@ struct TransactionRowView: View {
                 // landscape) this wrapped to "Gro-/ceries" and "12:00 A/M".
                 // The category gives way first; the time stays whole.
                 HStack(spacing: VSpacing.sm) {
-                    // Only as a subtitle when the title is the note; otherwise the
-                    // title already is the category name — don't repeat it.
-                    if hasNote, let categoryName = category?.displayName {
+                    // Only as a subtitle when the title is not already the category.
+                    if !displayTitle.isCategory, let categoryName = category?.displayName {
                         Text(categoryName)
                             .font(VTypography.caption2)
                             .foregroundColor(VColors.textSecondary)

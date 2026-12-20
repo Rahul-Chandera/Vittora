@@ -9,19 +9,29 @@ struct VEmptyState: View {
     let subtitle: String?
     let actionLabel: String?
     let actionHandler: (() -> Void)?
+    /// A quieter second way in, under the main action (e.g. Transactions' "Import a statement").
+    let secondaryActionLabel: String?
+    let secondaryActionHandler: (() -> Void)?
+    let secondaryActionIdentifier: String?
 
     init(
         icon: String,
         title: String,
         subtitle: String? = nil,
         actionLabel: String? = nil,
-        action: (() -> Void)? = nil
+        action: (() -> Void)? = nil,
+        secondaryActionLabel: String? = nil,
+        secondaryActionIdentifier: String? = nil,
+        secondaryAction: (() -> Void)? = nil
     ) {
         self.iconName = icon
         self.title = title
         self.subtitle = subtitle
         self.actionLabel = actionLabel
         self.actionHandler = action
+        self.secondaryActionLabel = secondaryActionLabel
+        self.secondaryActionHandler = secondaryAction
+        self.secondaryActionIdentifier = secondaryActionIdentifier
     }
 
     var body: some View {
@@ -58,6 +68,15 @@ struct VEmptyState: View {
                 Button(actionLabel, action: actionHandler)
                     .buttonStyle(.borderedProminent)
                     .tint(VColors.primary)
+            }
+
+            if let secondaryActionLabel, let secondaryActionHandler {
+                // The on-surface accent, not the brand fill: this label sits on the
+                // page, where brand green misses text contrast.
+                Button(secondaryActionLabel, action: secondaryActionHandler)
+                    .buttonStyle(.bordered)
+                    .tint(VColors.primaryOnSurface)
+                    .accessibilityIdentifier(secondaryActionIdentifier ?? "")
             }
 
             Spacer()

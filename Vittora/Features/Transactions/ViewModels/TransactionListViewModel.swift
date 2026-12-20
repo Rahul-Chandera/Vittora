@@ -18,6 +18,8 @@ import VittoraCore
     private let bulkOpsUseCase: BulkOperationsUseCase
     private let addUseCase: AddTransactionUseCase
     private let categoryRepository: any CategoryRepository
+    private let payeeRepository: (any PayeeRepository)?
+    private var payeesByID: [UUID: PayeeEntity] = [:]
     private var loadedOffset = 0
     private var categoriesByID: [UUID: CategoryEntity] = [:]
 
@@ -27,7 +29,8 @@ import VittoraCore
         deleteUseCase: DeleteTransactionUseCase,
         bulkOpsUseCase: BulkOperationsUseCase,
         addUseCase: AddTransactionUseCase,
-        categoryRepository: any CategoryRepository
+        categoryRepository: any CategoryRepository,
+        payeeRepository: (any PayeeRepository)? = nil
     ) {
         self.fetchUseCase = fetchUseCase
         self.searchUseCase = searchUseCase
@@ -35,12 +38,19 @@ import VittoraCore
         self.bulkOpsUseCase = bulkOpsUseCase
         self.addUseCase = addUseCase
         self.categoryRepository = categoryRepository
+        self.payeeRepository = payeeRepository
     }
 
     /// The category a transaction is assigned to, if any — so the list row can
     /// show the category name instead of a generic "Transaction".
     func category(for transaction: TransactionEntity) -> CategoryEntity? {
         transaction.categoryID.flatMap { categoriesByID[$0] }
+    }
+
+    /// The payee's name: imported statement rows have a payee but often no note
+    /// or category, and would otherwise all read "Transaction".
+    func payeeName(for transaction: TransactionEntity) -> String? {
+        transaction.payeeID.flatMap { payeesByID[$0]?.name }
     }
 
     var hasActiveFilter: Bool {
@@ -75,6 +85,10 @@ import VittoraCore
             hasMorePages = page.count == FetchTransactionsUseCase.listPageSize
             let categories = try await categoryRepository.fetchAll()
             categoriesByID = Dictionary(categories.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            if let payeeRepository {
+                let payees = try await payeeRepository.fetchAll()
+                payeesByID = Dictionary(payees.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            }
         } catch {
             self.error = error.userFacingMessage(
                 fallback: String(localized: "We couldn't load transactions right now.")

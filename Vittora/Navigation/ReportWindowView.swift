@@ -2,17 +2,6 @@
 import SwiftUI
 import VittoraCore
 
-extension AppState {
-    /// ContentView's lock rule. Every other scene (report windows, the 3D chart, the
-    /// planning space) follows it: none may show figures the main window is hiding.
-    /// Unlocking happens in the main window only.
-    func hidesFigures(appLockEnabled: Bool) -> Bool {
-        (!isUITesting || exercisesAppLockPolicy)
-            && appLockEnabled
-            && (isLocked || !isAuthenticated)
-    }
-}
-
 /// `content` in a secondary window, or a lock notice while the main window is locked.
 struct LockAwareSceneContent<Content: View>: View {
     @ViewBuilder let content: () -> Content
@@ -43,6 +32,7 @@ struct ReportWindowView: View {
     static let sceneID = "report"
 
     let type: ReportType
+    @Environment(AppState.self) private var appState
 
     var body: some View {
         LockAwareSceneContent {
@@ -50,6 +40,12 @@ struct ReportWindowView: View {
                 NavigationDestinationView(destination: .reportDetail(type: type))
                     .withNavigationDestinations()
             }
+        }
+        // LockAwareSceneContent's own shield sits under anything the report presents.
+        .windowCover { [appState] in
+            appState.isPrivacyShieldVisible ? .curtain : .hidden
+        } cover: {
+            PrivacyShieldOverlay()
         }
     }
 }

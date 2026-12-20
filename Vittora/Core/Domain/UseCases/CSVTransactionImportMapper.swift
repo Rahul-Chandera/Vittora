@@ -296,7 +296,12 @@ enum CSVTransactionImportMapper {
         formatter.numberStyle = .decimal
         formatter.generatesDecimalNumbers = true
         if let number = formatter.number(from: trimmed) {
-            return number.decimalValue
+            // NumberFormatter reads through Double even with generatesDecimalNumbers,
+            // so "82.40" came back as 82.40000000000001. The store then kept 82.4, and
+            // importing the same statement again no longer matched it as a duplicate.
+            // Rounding to the decimal places written in the file gives back exactly
+            // the amount on the statement.
+            return exactly(number.decimalValue, places: fractionDigits(in: trimmed, locale: locale))
         }
 
         let normalized = trimmed
@@ -305,6 +310,24 @@ enum CSVTransactionImportMapper {
             .replacingOccurrences(of: ",", with: "")
             .trimmingCharacters(in: .whitespacesAndNewlines)
         return Decimal(string: normalized)
+    }
+
+    /// Digits after the locale's decimal separator, as written ("82.40" → 2, "1,500" → 0).
+    nonisolated private static func fractionDigits(in text: String, locale: Locale) -> Int {
+        guard let separator = locale.decimalSeparator, let range = text.range(of: separator, options: .backwards) else {
+            return 0
+        }
+        return text[range.upperBound...].prefix { $0.isNumber }.count
+    }
+
+    /// Only ever removes Double noise: if rounding would move the value by more than
+    /// that (a file whose separators don't match the locale), the parsed value stands.
+    nonisolated private static func exactly(_ value: Decimal, places: Int) -> Decimal {
+        var input = value
+        var rounded = Decimal()
+        NSDecimalRound(&rounded, &input, places, .plain)
+        let noise = Decimal(sign: .plus, exponent: -9, significand: 1)
+        return abs(rounded - value) < noise ? rounded : value
     }
 
     /// Rows YNAB exports that are not spending or income.
