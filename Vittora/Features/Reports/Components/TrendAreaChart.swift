@@ -53,7 +53,7 @@ struct TrendAreaChart: View {
             AxisMarks { value in
                 AxisValueLabel {
                     if let amount = value.as(Double.self) {
-                        Text(compactAmount(amount))
+                        Text(ChartAxisAmount.compact(amount, currencyCode: currencyCode))
                             .font(VTypography.caption2)
                     }
                 }
@@ -66,14 +66,6 @@ struct TrendAreaChart: View {
                 currencyCode: currencyCode
             )
         )
-    }
-
-    private func compactAmount(_ amount: Double) -> String {
-        ChartAxisAmount.compact(amount, symbol: currencySymbol)
-    }
-
-    private var currencySymbol: String {
-        String.currencySymbol(for: currencyCode)
     }
 }
 
