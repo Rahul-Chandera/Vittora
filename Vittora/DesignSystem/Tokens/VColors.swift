@@ -74,10 +74,12 @@ enum VColors {
         isOLEDBlack ? .black : Color(uiColor: .systemBackground)
     }
     static var secondaryBackground: Color {
-        isOLEDBlack ? .black : Color(uiColor: .secondarySystemBackground)
+        isOLEDBlack ? .black : cardSurface(.secondarySystemBackground)
     }
     static var tertiaryBackground: Color {
-        isOLEDBlack ? Color(red: 0.08, green: 0.08, blue: 0.085) : Color(uiColor: .tertiarySystemBackground)
+        isOLEDBlack
+            ? Color(red: 0.08, green: 0.08, blue: 0.085)
+            : cardSurface(.tertiarySystemBackground)
     }
     static var groupedBackground: Color {
         isOLEDBlack ? .black : Color(uiColor: .systemGroupedBackground)
@@ -85,7 +87,26 @@ enum VColors {
     // See the macOS twin above for why this exists as its own role.
     // OLED mirrors secondaryBackground: cards sit on pure black.
     static var secondaryGroupedBackground: Color {
-        isOLEDBlack ? .black : Color(uiColor: .secondarySystemGroupedBackground)
+        isOLEDBlack ? .black : cardSurface(.secondarySystemGroupedBackground)
+    }
+
+    /// `solid`, except on visionOS, where a card is a tint the window's glass shows
+    /// through: the solid colours read as black slabs there.
+    ///
+    /// 60% black is what the text needs, not a taste call. Over glass in a bright room
+    /// (Museum Day in the simulator, #A29A93) it keeps every semantic text colour at
+    /// 4.5:1 or better; at 24% `expense` measured 2.4:1.
+    private static func cardSurface(_ solid: UIColor) -> Color {
+        #if os(visionOS)
+        guard !UIAccessibility.isReduceTransparencyEnabled else { return Color(uiColor: solid) }
+        return Color(uiColor: UIColor { @Sendable traits in
+            traits.accessibilityContrast == .high
+                ? solid.resolvedColor(with: traits)
+                : UIColor(white: 0, alpha: 0.60)
+        })
+        #else
+        return Color(uiColor: solid)
+        #endif
     }
     #endif
 
@@ -112,6 +133,13 @@ enum VColors {
             : NSColor(srgbRed: 0.282, green: 0.282, blue: 0.298, alpha: 1) // #48484C
     })
     #else
+    #if os(visionOS)
+    // All white: section titles and captions sit straight on the window's glass, where
+    // the greys below measured under 2:1 in a bright room. Size carries the hierarchy.
+    static let textPrimary = Color.white
+    static let textSecondary = Color.white
+    static let textTertiary = Color.white
+    #else
     static let textPrimary = Color(uiColor: .label)
     static let textSecondary = Color(uiColor: UIColor { traits in
         traits.userInterfaceStyle == .dark
@@ -123,6 +151,7 @@ enum VColors {
             ? UIColor(red: 0.753, green: 0.753, blue: 0.773, alpha: 1) // #C0C0C5
             : UIColor(red: 0.282, green: 0.282, blue: 0.298, alpha: 1) // #48484C
     })
+    #endif
     #endif
 
     /// Selected-row fill for the iPad/Mac split lists.
@@ -199,8 +228,13 @@ enum VColors {
     /// colour — so the Budget Details ring had no visible track at all.
     /// #D1D1D6 gives 1.52:1 on white and 1.36:1 on the page.
     static var progressTrack: Color {
+        #if os(visionOS)
+        // #3A3A3C is the colour a glass card comes out as, so the track vanished on it.
+        .white.opacity(0.18)
+        #else
         adaptive(light: (0.820, 0.820, 0.839),   // #D1D1D6
                  dark: (0.227, 0.227, 0.235))    // #3A3A3C
+        #endif
     }
 
     static var rowSelection: Color {
@@ -298,6 +332,26 @@ enum VColors {
 
     /// Accent-as-foreground for the current accent.
     static var primaryOnSurface: Color { accentOnSurface(currentAccent) }
+
+    /// Coloured text on the page itself, not on a card. On visionOS the page is the
+    /// window's glass, where the accent measured 1.4:1 in a bright room.
+    static func onPage(_ color: Color) -> Color {
+        #if os(visionOS)
+        textPrimary
+        #else
+        color
+        #endif
+    }
+
+    /// Fill for a `List` row; nil keeps the platform's own. visionOS's own is clear
+    /// glass, too bright for coloured amounts, so rows take the card tint there.
+    static var listRow: Color? {
+        #if os(visionOS)
+        secondaryGroupedBackground
+        #else
+        nil
+        #endif
+    }
 
     /// Hues for decorative list/grid icons.
     ///

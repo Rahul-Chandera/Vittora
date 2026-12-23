@@ -310,10 +310,10 @@ struct DashboardView: View {
                     HStack(spacing: VSpacing.xxs) {
                         Text(String(localized: "Manage"))
                             .font(VTypography.callout)
-                            .foregroundStyle(VColors.primaryOnSurface)
+                            .foregroundStyle(VColors.onPage(VColors.primaryOnSurface))
                         Image(systemName: "chevron.right")
                             .font(.footnote)
-                            .foregroundStyle(VColors.primaryOnSurface)
+                            .foregroundStyle(VColors.onPage(VColors.primaryOnSurface))
                             .accessibilityHidden(true)
                     }
                 }

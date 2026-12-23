@@ -301,6 +301,14 @@ struct TransactionListView: View {
 
         Group {
             if let selection {
+                #if os(visionOS)
+                // Not List(selection:): visionOS outlines its selected row with square
+                // corners around a rounded card. The row's button sets the selection,
+                // and rowBackground draws it.
+                List {
+                    transactionSections(vm, selection: selection)
+                }
+                #else
                 List(selection: selection) {
                     transactionSections(vm, selection: selection)
                 }
@@ -309,6 +317,7 @@ struct TransactionListView: View {
                 // came with a brand-green ring around it. Scoped to this list so
                 // the rest of the app keeps its accent.
                 .tint(VColors.textTertiary)
+                #endif
             } else {
                 List {
                     transactionSections(vm, selection: nil)
@@ -509,9 +518,14 @@ struct TransactionListView: View {
             .tag(Optional(transaction.id))
             // Neutral selection fill rather than the inherited accent. nil
             // restores the platform default for unselected rows.
+            #if os(visionOS)
+            .listRowBackground(rowBackground(isSelected: selection.wrappedValue == transaction.id))
+            .accessibilityAddTraits(selection.wrappedValue == transaction.id ? .isSelected : [])
+            #else
             .listRowBackground(
                 selection.wrappedValue == transaction.id ? VColors.rowSelection : nil
             )
+            #endif
             .transactionRowModifiers(
                 vm: vm,
                 transaction: transaction,
@@ -529,6 +543,7 @@ struct TransactionListView: View {
                 row
             }
             .buttonStyle(.plain)
+            .listRowBackground(VColors.listRow)
             .transactionRowModifiers(
                 vm: vm,
                 transaction: transaction,
@@ -537,6 +552,19 @@ struct TransactionListView: View {
             )
         }
     }
+
+    #if os(visionOS)
+    @ViewBuilder
+    private func rowBackground(isSelected: Bool) -> some View {
+        if isSelected {
+            RoundedRectangle(cornerRadius: 16)
+                .fill(VColors.rowSelection)
+                .strokeBorder(.white.opacity(0.5), lineWidth: 1.5)
+        } else {
+            VColors.listRow
+        }
+    }
+    #endif
 
     private var emptyState: some View {
         VEmptyState(

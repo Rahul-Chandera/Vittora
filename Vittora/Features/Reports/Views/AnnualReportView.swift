@@ -207,37 +207,40 @@ struct AnnualReportView: View {
 
             // Months that haven't started yet have nothing to break down; for the
             // current year they listed as a column of $0.00 rows above today.
-            ForEach(vm.monthlyData.filter { $0.month <= .now }.reversed()) { data in
-                HStack {
-                    Text(data.month.formatted(.dateTime.month(.wide)))
-                        .font(VTypography.body)
-                        .foregroundStyle(VColors.textPrimary)
-                        .frame(width: 90, alignment: .leading)
-                    Spacer()
-                    VStack(alignment: .trailing, spacing: 2) {
-                        HStack(spacing: 4) {
-                            Text(data.income.formatted(.currency(code: currencyCode)))
-                                .font(VTypography.caption1)
-                                .foregroundStyle(VColors.income)
+            VStack(alignment: .leading, spacing: VSpacing.sm) {
+                ForEach(vm.monthlyData.filter { $0.month <= .now }.reversed()) { data in
+                    HStack {
+                        Text(data.month.formatted(.dateTime.month(.wide)))
+                            .font(VTypography.body)
+                            .foregroundStyle(VColors.textPrimary)
+                            .frame(width: 90, alignment: .leading)
+                        Spacer()
+                        VStack(alignment: .trailing, spacing: 2) {
+                            HStack(spacing: 4) {
+                                Text(data.income.formatted(.currency(code: currencyCode)))
+                                    .font(VTypography.caption1)
+                                    .foregroundStyle(VColors.income)
+                            }
+                            HStack(spacing: 4) {
+                                Text(data.expense.formatted(.currency(code: currencyCode)))
+                                    .font(VTypography.caption1)
+                                    .foregroundStyle(VColors.expense)
+                            }
                         }
-                        HStack(spacing: 4) {
-                            Text(data.expense.formatted(.currency(code: currencyCode)))
-                                .font(VTypography.caption1)
-                                .foregroundStyle(VColors.expense)
-                        }
+                        Spacer()
+                        let net = data.net
+                        Text(net >= 0
+                             ? "+\(net.formatted(.currency(code: currencyCode)))"
+                             : "-\(abs(net).formatted(.currency(code: currencyCode)))")
+                            .font(VTypography.caption1.bold())
+                            .foregroundStyle(net >= 0 ? VColors.income : VColors.expense)
+                            .frame(width: 90, alignment: .trailing)
                     }
-                    Spacer()
-                    let net = data.net
-                    Text(net >= 0
-                         ? "+\(net.formatted(.currency(code: currencyCode)))"
-                         : "-\(abs(net).formatted(.currency(code: currencyCode)))")
-                        .font(VTypography.caption1.bold())
-                        .foregroundStyle(net >= 0 ? VColors.income : VColors.expense)
-                        .frame(width: 90, alignment: .trailing)
+                    .padding(.vertical, 6)
+                    Divider()
                 }
-                .padding(.vertical, 6)
-                Divider()
             }
+            .vCardOnGlass()
         }
     }
 

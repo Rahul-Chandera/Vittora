@@ -106,7 +106,7 @@ struct AppearanceSettingsView: View {
         Form {
             Group {
                 Section {
-                    ForEach(SettingsViewModel.AppearanceMode.allCases, id: \.self) { mode in
+                    ForEach(SettingsViewModel.AppearanceMode.selectable, id: \.self) { mode in
                         Button {
                             draftMode = mode
                         } label: {

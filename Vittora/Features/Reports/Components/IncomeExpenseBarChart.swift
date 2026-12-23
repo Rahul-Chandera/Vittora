@@ -42,7 +42,7 @@ struct IncomeExpenseBarChart: View {
             AxisMarks { value in
                 AxisValueLabel {
                     if let amount = value.as(Double.self) {
-                        Text(compactAmount(amount))
+                        Text(ChartAxisAmount.compact(amount, currencyCode: currencyCode))
                             .font(VTypography.caption2)
                     }
                 }
@@ -73,14 +73,6 @@ struct IncomeExpenseBarChart: View {
                 .font(VTypography.caption2)
                 .foregroundColor(VColors.textSecondary)
         }
-    }
-
-    private func compactAmount(_ amount: Double) -> String {
-        ChartAxisAmount.compact(amount, symbol: currencySymbol)
-    }
-
-    private var currencySymbol: String {
-        String.currencySymbol(for: currencyCode)
     }
 }
 

@@ -113,6 +113,9 @@ private struct QuickActionButton: View {
                 Text(action.title)
                     .font(VTypography.caption1)
                     .foregroundColor(VColors.textPrimary)
+                    // "Transferencia" and "Presupuesto" are a little wider than the button.
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
             }
             .frame(width: 72)
         }

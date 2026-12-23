@@ -58,6 +58,17 @@ extension View {
                 y: shadow.y
             )
     }
+
+    /// A card on visionOS only, for content other platforms lay straight on the page:
+    /// there the page is clear glass and coloured amounts wash out.
+    @ViewBuilder
+    func vCardOnGlass() -> some View {
+        #if os(visionOS)
+        vCard()
+        #else
+        self
+        #endif
+    }
 }
 
 // MARK: - Preview

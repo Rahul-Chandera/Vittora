@@ -191,48 +191,51 @@ struct CashFlowReportView: View {
                 .font(VTypography.subheadline)
                 .foregroundStyle(VColors.textSecondary)
 
-            ForEach(vm.months.reversed()) { data in
-                HStack(spacing: VSpacing.md) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(data.month.formatted(.dateTime.month(.wide).year()))
-                            .font(VTypography.body)
-                            .foregroundStyle(VColors.textPrimary)
-                        if data.isProjected {
-                            Text(String(localized: "Projected"))
-                                .font(VTypography.caption2)
-                                .foregroundStyle(VColors.textSecondary)
+            VStack(alignment: .leading, spacing: VSpacing.sm) {
+                ForEach(vm.months.reversed()) { data in
+                    HStack(spacing: VSpacing.md) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(data.month.formatted(.dateTime.month(.wide).year()))
+                                .font(VTypography.body)
+                                .foregroundStyle(VColors.textPrimary)
+                            if data.isProjected {
+                                Text(String(localized: "Projected"))
+                                    .font(VTypography.caption2)
+                                    .foregroundStyle(VColors.textSecondary)
+                            }
                         }
-                    }
-                    .frame(width: 120, alignment: .leading)
+                        .frame(width: 120, alignment: .leading)
 
-                    Spacer()
+                        Spacer()
 
-                    let maxNet = vm.months.map { abs($0.net) }.max() ?? 1
-                    let fraction = maxNet > 0 ? Double(truncating: (abs(data.net) / maxNet) as NSDecimalNumber) : 0
-                    GeometryReader { geo in
-                        let barWidth = geo.size.width * CGFloat(fraction)
-                        ZStack(alignment: data.net >= 0 ? .leading : .trailing) {
-                            RoundedRectangle(cornerRadius: 3)
-                                .fill(VColors.secondaryBackground)
-                                .frame(height: 8)
-                            RoundedRectangle(cornerRadius: 3)
-                                .fill(barColor(for: data))
-                                .frame(width: max(barWidth, 4), height: 8)
-                                .opacity(data.isProjected ? 0.55 : 1)
+                        let maxNet = vm.months.map { abs($0.net) }.max() ?? 1
+                        let fraction = maxNet > 0 ? Double(truncating: (abs(data.net) / maxNet) as NSDecimalNumber) : 0
+                        GeometryReader { geo in
+                            let barWidth = geo.size.width * CGFloat(fraction)
+                            ZStack(alignment: data.net >= 0 ? .leading : .trailing) {
+                                RoundedRectangle(cornerRadius: 3)
+                                    .fill(VColors.secondaryBackground)
+                                    .frame(height: 8)
+                                RoundedRectangle(cornerRadius: 3)
+                                    .fill(barColor(for: data))
+                                    .frame(width: max(barWidth, 4), height: 8)
+                                    .opacity(data.isProjected ? 0.55 : 1)
+                            }
                         }
-                    }
-                    .frame(height: 8)
+                        .frame(height: 8)
 
-                    Text(data.net >= 0
-                         ? "+\(data.net.formatted(.currency(code: currencyCode)))"
-                         : "-\(abs(data.net).formatted(.currency(code: currencyCode)))")
-                        .font(VTypography.caption1.bold())
-                        .foregroundStyle(barColor(for: data))
-                        .frame(width: 90, alignment: .trailing)
+                        Text(data.net >= 0
+                             ? "+\(data.net.formatted(.currency(code: currencyCode)))"
+                             : "-\(abs(data.net).formatted(.currency(code: currencyCode)))")
+                            .font(VTypography.caption1.bold())
+                            .foregroundStyle(barColor(for: data))
+                            .frame(width: 90, alignment: .trailing)
+                    }
+                    .padding(.vertical, 6)
+                    Divider()
                 }
-                .padding(.vertical, 6)
-                Divider()
             }
+            .vCardOnGlass()
         }
     }
 

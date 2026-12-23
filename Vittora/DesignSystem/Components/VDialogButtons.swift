@@ -86,7 +86,7 @@ struct VToolbarConfirmButtonStyle: ButtonStyle {
             .fixedSize(horizontal: true, vertical: false)
             // A little more room inside the system glass than its default.
             .padding(.horizontal, VDialogButtonMetrics.toolbarExtraHorizontalPadding)
-            .foregroundStyle(isEnabled ? VColors.primaryOnSurface : VDialogButtonMetrics.disabledLabel)
+            .foregroundStyle(isEnabled ? VColors.onPage(VColors.primaryOnSurface) : VDialogButtonMetrics.disabledLabel)
             .opacity(configuration.isPressed ? 0.6 : 1)
     }
 }

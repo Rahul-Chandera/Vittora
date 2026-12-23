@@ -46,7 +46,9 @@ extension View {
     /// List's own: apply it to a Group wrapping the List's content.
     @ViewBuilder
     func vListContentTint(_ tint: some ShapeStyle = VColors.primaryOnSurface) -> some View {
-        #if os(iOS) || os(visionOS)
+        #if os(visionOS)
+        self.tint(tint).listRowBackground(VColors.listRow)
+        #elseif os(iOS)
         self.tint(tint)
         #else
         self
