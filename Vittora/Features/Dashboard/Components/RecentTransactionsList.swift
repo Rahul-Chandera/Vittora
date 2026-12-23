@@ -27,10 +27,10 @@ struct RecentTransactionsList: View {
                     HStack(spacing: VSpacing.xxs) {
                         Text(String(localized: "See All"))
                             .font(VTypography.callout)
-                            .foregroundStyle(VColors.primaryOnSurface)
+                            .foregroundStyle(VColors.onPage(VColors.primaryOnSurface))
                         Image(systemName: "chevron.right")
                             .font(.footnote)
-                            .foregroundStyle(VColors.primaryOnSurface)
+                            .foregroundStyle(VColors.onPage(VColors.primaryOnSurface))
                             .accessibilityHidden(true)
                     }
                 }

@@ -37,9 +37,11 @@ final class SettingsViewModel {
             // property; without them, changing the theme never refreshes the
             // checkmark or the app's preferredColorScheme.
             access(keyPath: \.appearanceMode)
-            return AppearanceMode(
+            let mode = AppearanceMode(
                 rawValue: defaults.string(forKey: AppUserDefaults.StandardKey.appearanceMode) ?? ""
             ) ?? .system
+            // A choice saved before Light was withdrawn on this platform.
+            return AppearanceMode.selectable.contains(mode) ? mode : .system
         }
         set {
             withMutation(keyPath: \.appearanceMode) {
@@ -507,6 +509,16 @@ final class SettingsViewModel {
 
     enum AppearanceMode: String, CaseIterable, Sendable {
         case system, light, dark, oledBlack
+
+        /// visionOS has no light appearance: its surfaces stay dark, so Light only
+        /// darkened the text on them until it could not be read.
+        static var selectable: [AppearanceMode] {
+            #if os(visionOS)
+            allCases.filter { $0 != .light }
+            #else
+            allCases
+            #endif
+        }
 
         var displayName: String {
             switch self {

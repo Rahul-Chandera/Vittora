@@ -510,7 +510,7 @@ struct TransactionListView: View {
             // Neutral selection fill rather than the inherited accent. nil
             // restores the platform default for unselected rows.
             .listRowBackground(
-                selection.wrappedValue == transaction.id ? VColors.rowSelection : nil
+                selection.wrappedValue == transaction.id ? VColors.rowSelection : VColors.listRow
             )
             .transactionRowModifiers(
                 vm: vm,
@@ -529,6 +529,7 @@ struct TransactionListView: View {
                 row
             }
             .buttonStyle(.plain)
+            .listRowBackground(VColors.listRow)
             .transactionRowModifiers(
                 vm: vm,
                 transaction: transaction,

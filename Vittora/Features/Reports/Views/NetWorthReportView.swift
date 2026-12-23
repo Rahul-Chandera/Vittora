@@ -324,7 +324,7 @@ struct NetWorthReportView: View {
                     ForEach(subtotals, id: \.code) { subtotal in
                         Text(subtotal.amount.formatted(.currency(code: subtotal.code)))
                             .font(VTypography.caption1.bold())
-                            .foregroundStyle(accentColor)
+                            .foregroundStyle(VColors.onPage(accentColor))
                     }
                 }
             }
